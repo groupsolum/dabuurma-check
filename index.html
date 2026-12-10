@@ -1,0 +1,1191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<!--CSP--><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://vvuzwbfzqudxelylocfe.supabase.co; connect-src 'self' https://vvuzwbfzqudxelylocfe.supabase.co https://cdn.jsdelivr.net https://fonts.googleapis.com https://fonts.gstatic.com; object-src 'none'; base-uri 'self'; form-action 'none'" /><!--/CSP-->
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>DaBuurma Farms · Barn Checks and Spreading Checks</title>
+<meta name="theme-color" content="#334B35" />
+<link rel="manifest" href="./manifest.webmanifest" />
+<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="DaBuurma Checks" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Averia+Sans+Libre:wght@700&family=DM+Sans:wght@400;500;600;700;800&display=swap" />
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js" integrity="sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV" crossorigin="anonymous"></script>
+<style>
+:root{
+  /* DaBuurma Farms brand roles: page, surface, sage, field green, wheat. Status colours are for status only. */
+  --paper:#F6F4EC; --card:#FFFFFF; --sage:#97A176; --sage-deep:#334B35; --sage-mid:#6B7552;
+  --sage-wash:#EEF0E6; --ink:#111111; --muted:#383838; --line:#E0E0E0; --wheat:#F1CF69; --wheat-hover:#E5BE4C;
+  --oper:#6B5300; --oper-wash:#FBEFC7; --bad:#A1170C; --bad-wash:#FDECEA; --good:#11633F; --good-wash:#E3F4EC; --radius:10px;
+  --f-disp:"Averia Sans Libre",'Trebuchet MS',Arial,sans-serif; --f-text:"DM Sans",'Helvetica Neue',Arial,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--f-text);font-size:15px;line-height:1.45;padding-bottom:env(safe-area-inset-bottom)}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit;font-size:inherit;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+input,select,textarea{font-family:inherit;font-size:16px;color:var(--ink)}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid #111;outline-offset:1px}
+.mono{font-variant-numeric:tabular-nums}
+.disp{font-family:var(--f-disp);font-weight:700}
+.offline-strip{background:var(--oper);color:#fff;font-size:13px;font-weight:700;padding:7px 14px;text-align:center;display:none}
+.offline-strip.show{display:block}
+.shell{max-width:520px;margin:0 auto;padding:0 16px 90px}
+.shell.wide{max-width:760px}
+.hdr{background:var(--card);border-bottom:1px solid var(--line)}
+.hdr-in{max-width:760px;margin:0 auto;padding:14px 16px 10px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.hdr img{height:44px;display:block}
+.hdr .who{text-align:right;font-size:13px;color:var(--muted)}
+.hdr .who b{display:block;color:var(--ink);font-size:13px}
+.hdr .signout{font-size:13px;color:var(--sage-deep);font-weight:700;margin-top:2px}
+.subhdr{background:var(--sage-deep);color:#fff}
+.subhdr-in{max-width:760px;margin:0 auto;padding:9px 16px;display:flex;align-items:center;gap:8px}
+.subhdr .disp{font-size:18px}
+.subhdr .tag{margin-left:auto;font-size:13px;color:#fff}
+.tabs{display:flex;gap:2px;max-width:760px;margin:0 auto;padding:10px 16px 0;overflow-x:auto}
+.tabs button{flex:0 0 auto;padding:11px 14px;font-weight:700;font-size:14px;border-radius:8px 8px 0 0;color:var(--muted);background:transparent;white-space:nowrap}
+.tabs button.on{background:var(--card);color:var(--sage-deep);box-shadow:inset 0 2px 0 var(--sage)}
+.tabwrap{background:var(--paper)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px;margin-top:12px}
+.lbl{display:block;font-size:13px;font-weight:700;color:var(--muted);margin-bottom:5px}
+
+.inp,select.inp,textarea.inp{width:100%;min-height:44px;border:1px solid #707070;border-radius:8px;padding:10px 11px;background:#fff}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--wheat);color:#111;min-height:44px;font-weight:700;padding:13px 20px;border-radius:9px;width:100%;font-size:15px}
+.btn.sm{width:auto;padding:9px 14px;font-size:14px;min-height:40px;white-space:nowrap}
+.btn.ghost{background:#fff;color:#111;border:1px solid #111;font-weight:700}
+.btn:disabled{opacity:.55;cursor:default}
+.err{display:flex;gap:8px;align-items:flex-start;background:var(--bad-wash);color:var(--bad);font-weight:600;font-size:13.5px;padding:10px 12px;border-radius:8px;margin-top:10px}
+.note-info{background:var(--sage-wash);color:var(--sage-deep);font-size:13px;padding:10px 12px;border-radius:8px;margin-top:10px}
+.dome{position:relative;display:flex;flex-direction:column;align-items:center}
+.dome svg{display:block}
+.dome .pct{position:absolute;bottom:6px;left:0;right:0;text-align:center}
+.dome .pct .n{font-weight:800;font-size:24px;}
+.dome .pct .t{display:block;font-size:13px;color:var(--muted);margin-top:1px}
+.login{min-height:72vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:30px 16px}
+.login img{width:230px;margin-bottom:8px}
+.login h1{font-family:var(--f-disp);font-size:22px;font-weight:700;color:var(--sage-deep);margin-bottom:26px}
+.login .card{width:100%;max-width:360px;text-align:left}
+.phone-row{display:flex;gap:8px}
+.phone-row .cc{width:64px;text-align:center;background:var(--sage-wash);border:1px solid var(--line);border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--sage-deep)}
+.code-inp{text-align:center;font-size:26px;font-variant-numeric:tabular-nums}
+.big-start{margin-top:16px;background:var(--sage-deep);border-radius:14px;color:#fff;padding:20px 18px;width:100%;text-align:left;display:flex;align-items:center;gap:16px}
+.big-start .disp{font-size:22px;line-height:1.05}
+.big-start .sub{font-size:13px;color:#fff;margin-top:4px}
+.big-start .arrow{margin-left:auto;font-size:26px;font-weight:800}
+.sticky-top{position:sticky;top:0;z-index:20;background:var(--paper);padding:10px 0 8px;border-bottom:1px solid var(--line)}
+.sec-hd{display:flex;align-items:center;gap:10px;margin-top:22px}
+.sec-hd .badge{background:var(--sage-deep);color:#fff;font-weight:800;font-size:13px;padding:5px 10px;border-radius:6px}
+.sec-hd .rule{flex:1;height:1px;background:var(--line)}
+.item{background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px;margin-top:10px}
+.item p{font-weight:600;font-size:14px;margin-bottom:9px}
+.seg{display:flex;gap:7px}
+.seg button{flex:1;min-height:44px;padding:10px 4px;border-radius:8px;border:1px solid var(--line);background:#fff;font-weight:700;font-size:13px;color:#5B5F4E;transition:background .15s,color .15s,border-color .15s}
+.seg button.on-good{background:var(--good);border-color:var(--good);color:#fff}
+.seg button.on-oper{background:var(--oper);border-color:var(--oper);color:#fff}
+.seg button.on-bad{background:var(--bad);border-color:var(--bad);color:#fff}
+.seg.lvl button{font-variant-numeric:tabular-nums;font-size:13px}
+.seg button.on-lvl{background:var(--sage-deep);border-color:var(--sage-deep);color:#fff}
+.seg button.on-lvl-low{background:var(--bad);border-color:var(--bad);color:#fff}
+.note-inp{width:100%;margin-top:9px;border:1px solid #E0B4AB;background:#FBF2F0;border-radius:8px;padding:9px 11px}
+.photo-zone{margin-top:10px;display:flex;gap:8px;flex-wrap:wrap}
+.photo-zone .thumb{width:74px;height:74px;border-radius:8px;object-fit:cover;border:1px solid var(--line)}
+.photo-zone .thumb-wrap{position:relative}
+.photo-zone .rm{position:absolute;top:-6px;right:-6px;background:var(--ink);color:#fff;width:22px;height:22px;border-radius:50%;font-size:13px;font-weight:700;line-height:22px;text-align:center}
+.photo-btns{display:flex;gap:8px;margin-top:10px}
+.req-star{color:var(--bad);font-weight:800}
+.submit-bar{position:fixed;bottom:0;left:0;right:0;padding:10px 16px calc(14px + env(safe-area-inset-bottom));background:linear-gradient(to top,var(--paper) 70%,transparent);z-index:30}
+.submit-bar .in{max-width:520px;margin:0 auto}
+.success{display:flex;flex-direction:column;align-items:center;text-align:center;padding:44px 16px 20px}
+.success h2{font-size:26px;margin-top:14px}
+.success .meta{color:var(--muted);font-size:13.5px;margin-top:6px}
+.flag-pill{display:inline-flex;gap:8px;align-items:center;background:var(--bad-wash);color:var(--bad);font-weight:700;font-size:13px;padding:9px 13px;border-radius:8px;margin-top:14px;text-align:left}
+.queue-pill{display:inline-flex;gap:8px;align-items:center;background:var(--oper-wash);color:var(--oper);font-weight:700;font-size:13px;padding:9px 13px;border-radius:8px;margin-top:14px;text-align:left}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+.stat{background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px 8px;text-align:center}
+.stat .n{font-weight:800;font-size:26px}
+.stat .n.alert{color:var(--bad)}
+.stat .t{font-size:13px;color:var(--muted);margin-top:2px}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.filters .inp{width:auto}
+.pillseg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.pillseg button{padding:8px 12px;font-size:13px;font-weight:600;color:var(--muted);background:#fff}
+.pillseg button.on{background:var(--sage-deep);color:#fff}
+.sub-card{background:#fff;border:1px solid var(--line);border-radius:10px;margin-top:10px;overflow:hidden}
+.sub-head{width:100%;display:flex;gap:12px;align-items:center;padding:12px;text-align:left}
+.sub-head .eq{font-weight:800;font-size:14.5px}
+.sub-head .meta{font-size:13px;color:var(--muted);margin-top:2px}
+.chip{font-size:13px;font-weight:800;padding:4px 8px;border-radius:6px;flex:0 0 auto}
+.chip.flag{background:var(--bad-wash);color:var(--bad)}
+.chip.clear{background:var(--good-wash);color:var(--good)}
+.chip.wait{background:var(--oper-wash);color:var(--oper)}
+.sub-body{border-top:1px solid var(--line);padding:12px}
+.ans-sec{font-size:13px;font-weight:800;color:var(--sage-deep);margin:10px 0 4px}
+.ans{display:flex;justify-content:space-between;gap:10px;padding:4px 0;font-size:13.5px}
+.ans .v{font-weight:800;font-size:13px;flex:0 0 auto}
+.v.good{color:var(--good)}.v.operational{color:var(--oper)}.v.bad{color:var(--bad)}.v.lvl{color:var(--sage-deep);font-variant-numeric:tabular-nums}.v.lvl-low{color:var(--bad);font-variant-numeric:tabular-nums}.v.skipped{color:var(--muted)}
+.opt-tag{font-size:13px;font-weight:700;color:var(--muted);background:var(--paper);border:1px solid var(--line);border-radius:5px;padding:2px 6px;margin-left:6px;vertical-align:1px}
+.ans-note{font-size:13px;color:var(--bad);padding:2px 0 4px}
+.mini-photos{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+.mini-photos img{width:64px;height:64px;object-fit:cover;border-radius:6px;border:1px solid var(--line)}
+.empty{border:1px dashed var(--line);border-radius:10px;text-align:center;color:var(--muted);padding:40px 16px;margin-top:14px;font-size:14px}
+.list-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.list-row:last-child{border-bottom:none}
+.list-row .grow{flex:1;min-width:0}
+.list-row .nm{font-weight:700;font-size:14px}
+.list-row .dt{font-size:13px;color:var(--muted)}
+.role-tag{font-size:13px;font-weight:800;padding:3px 7px;border-radius:5px;background:var(--sage-wash);color:var(--sage-deep)}
+.role-tag.admin{background:var(--ink);color:#fff}
+.role-tag{min-height:32px;padding:5px 10px}
+.icon-btn{color:var(--muted);font-size:16px;font-weight:700;padding:4px 8px;border-radius:6px}
+.icon-btn.del{color:var(--bad)}
+.ed-sec{background:#fff;border:1px solid var(--line);border-radius:10px;margin-top:12px;padding:12px}
+.ed-sec-hd{display:flex;align-items:center;gap:8px}
+.ed-sec-hd input{font-weight:800;font-size:14px;border:none;flex:1;min-width:0;background:transparent;padding:4px 2px;border-bottom:1px dashed transparent}
+.ed-sec-hd input:hover,.ed-sec-hd input:focus{border-bottom-color:var(--sage)}
+.type-tag{font-size:13px;font-weight:800;padding:3px 7px;border-radius:5px;background:var(--paper);color:var(--muted);border:1px solid var(--line);flex:0 0 auto}
+.ed-item{display:flex;align-items:center;gap:6px;padding:6px 0;border-bottom:1px solid var(--paper)}
+.ed-item input{flex:1;min-width:0;border:none;background:transparent;padding:4px 2px;font-size:13.5px;border-bottom:1px dashed transparent}
+.ed-item input:hover,.ed-item input:focus{border-bottom-color:var(--sage)}
+.ed-item .mv{color:var(--muted);padding:2px 5px;font-size:13px}
+.add-inline{display:flex;gap:8px;margin-top:10px}
+.chkbox{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted);font-weight:600}
+.chkbox input{width:18px;height:18px;accent-color:var(--sage-deep)}
+.modal-bg.dlg{z-index:200}
+.modal-bg{position:fixed;inset:0;background:rgba(21,23,15,.55);z-index:80;display:flex;align-items:flex-start;justify-content:center;padding:24px 12px;overflow-y:auto}
+.sheet{background:#fff;width:100%;max-width:600px;border-radius:6px;box-shadow:0 20px 60px rgba(0,0,0,.35);padding:30px 30px;position:relative;font-size:13.5px;line-height:1.6}
+.sheet-close{position:sticky;top:0;float:right;background:var(--ink);color:#fff;border-radius:6px;padding:6px 12px;font-size:13px;font-weight:700;margin:-16px -16px 0 0}
+.sheet-hd{display:flex;align-items:center;justify-content:space-between;border-bottom:3px solid var(--sage);padding-bottom:14px}
+.sheet-hd img{height:48px}
+.sheet-hd .r{text-align:right}
+.sheet-hd .r .t{font-weight:800;font-size:16px;}
+.sheet-hd .r .d{font-size:13px;color:var(--muted)}
+.loading{display:flex;align-items:center;justify-content:center;padding:60px 16px;color:var(--muted);gap:8px}
+.spin{width:18px;height:18px;border:2.5px solid var(--sage-wash);border-top-color:var(--sage-deep);border-radius:50%;animation:sp 0.8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+/* ---------- added for Barn Checks and module access ---------- */
+.modsw{margin-left:auto;display:flex;background:rgba(255,255,255,.14);border-radius:999px;padding:3px}
+.modsw button{padding:7px 12px;border-radius:999px;font-size:13px;font-weight:700;color:#fff;min-height:34px}
+.modsw button.on{background:var(--wheat);color:#111}
+.acc{flex-basis:100%;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.tog{font-size:13px;font-weight:700;padding:6px 10px;border-radius:999px;border:1px solid #707070;background:#fff;color:var(--muted);min-height:34px}
+.tog.on{background:var(--sage);border-color:var(--sage);color:#111}
+.tog.on::before{content:"✓ "}
+.mach{width:100%;display:flex;align-items:center;gap:12px;text-align:left;background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px 12px;margin-top:10px;min-height:60px}
+.mach .grow,.task .grow{flex:1;min-width:0}
+.mach .nm{font-weight:700;font-size:16px}
+.mach .dt,.task .dt{font-size:13px;color:var(--muted)}
+.chip.st-ok{background:var(--good-wash);color:var(--good)}
+.chip.st-warn{background:var(--oper-wash);color:var(--oper)}
+.chip.st-bad{background:var(--bad-wash);color:var(--bad)}
+.chip.st-due{background:var(--wheat);color:#111}
+.chip.st-none{background:#F2F2F2;color:var(--muted)}
+.chip{font-size:13px}
+.bar{height:6px;background:var(--line);border-radius:999px;margin-top:8px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--sage)}
+.hint{display:block;font-weight:400;font-size:13px;color:var(--muted);margin-top:2px}
+.warn-box{background:var(--oper-wash);color:var(--oper);font-weight:600;font-size:14px;padding:10px 12px;border-radius:8px;margin-top:10px}
+.tally{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-top:12px}
+.tally div{background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 2px;text-align:center}
+.tally div.full{background:var(--good-wash);border-color:var(--good-wash)}
+.tally b{display:block;font-size:17px}
+.tally span{font-size:13px;color:var(--muted)}
+.task{display:flex;gap:12px;align-items:flex-start;background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px;margin-top:10px}
+.task .tick{flex:0 0 auto;width:44px;height:44px;border-radius:10px;border:2px solid #707070;font-size:24px;font-weight:800;color:#fff;line-height:1}
+.task.done .tick{background:var(--good);border-color:var(--good)}
+.task .nm{font-weight:600;font-size:15px}
+.task.done .nm{color:var(--muted)}
+.tnote{font-size:14px;background:var(--sage-wash);border-radius:8px;padding:6px 9px;margin-top:6px}
+.tnote span{color:var(--muted);font-size:13px}
+.linkbtn{font-size:13px;font-weight:700;color:var(--sage-deep);text-decoration:underline;padding:8px 0;min-height:34px}
+.steps{padding-left:22px;font-size:15px;line-height:1.5}
+.steps li{margin:6px 0}
+.sqs{display:flex;gap:4px;flex:0 0 auto}
+.sq{display:inline-block;width:18px;height:18px;border-radius:4px;background:#fff;border:1.5px solid #A3A3A3}
+.sq.ok{background:var(--good);border-color:var(--good)}
+.sq.warn{background:#E0A100;border-color:#E0A100}
+.sq.bad{background:var(--bad);border-color:var(--bad)}
+.sq.na{border-style:dashed;border-color:var(--line)}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:13px;color:var(--muted);margin-top:10px}
+.legend span{display:flex;align-items:center;gap:5px}
+.legend .sq{width:13px;height:13px}
+.days{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.day{border-radius:8px;padding:6px 2px;text-align:center;background:#F2F2F2;color:var(--muted);min-height:48px}
+.day b{display:block;font-size:14px;min-height:18px}
+.day span{font-size:13px}
+.day.ok{background:var(--good-wash);color:var(--good)}
+.day.warn{background:var(--oper-wash);color:var(--oper)}
+.day.bad{background:var(--bad-wash);color:var(--bad)}
+.tbl{width:100%;border-collapse:collapse;font-size:14px}
+.tbl th{background:var(--sage-deep);color:#fff;text-align:left;padding:8px 10px;font-size:13px}
+.tbl td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+.ed-it2{display:grid;gap:6px;padding:10px 0;border-bottom:1px solid var(--line)}
+.ed-it2 .ctl{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.ed-it2 .ctl select.inp{width:auto;flex:1;min-width:120px}
+.pillseg button{min-height:40px;font-size:13px;white-space:nowrap;padding:8px 10px}
+.demo-box{background:var(--wheat);color:#111;border-radius:10px;padding:12px;margin-top:14px;font-size:14px;width:100%;max-width:360px;text-align:left}
+.demo-box b{font-size:15px}
+.demo-box button{display:block;width:100%;text-align:left;background:#fff;border:1px solid #111;border-radius:8px;padding:9px 10px;margin-top:8px;font-weight:600;min-height:44px}
+.demo-code{font-size:32px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:.2em;text-align:center;margin:6px 0}
+@media (max-width:430px){
+  .row2.keep{grid-template-columns:1fr 1fr}
+  .tabs{padding:8px 8px 0}
+  .tabs button{padding:11px 10px}
+  .row3{grid-template-columns:1fr}
+  .sheet{padding:22px 16px}
+  .filters .inp{flex:1}
+}
+@media (prefers-reduced-motion: reduce){*{transition:none !important;animation-duration:1.5s !important}}
+</style>
+</head>
+<body>
+<div class="offline-strip" id="offlineStrip">No signal · checks you submit are saved on this phone and will send automatically</div>
+<div id="app"><div class="loading"><div class="spin"></div> Loading…</div></div>
+
+<script>
+/* =====================================================================
+   DABUURMA FARMS: CIRCLE CHECK AND BARN CHECKS · PRODUCTION
+   Fill in the two CONFIG values below before uploading to GitHub.
+   Both come from Supabase Dashboard > Project Settings > API.
+   The anon key is safe to be public. NEVER put the service role key here.
+===================================================================== */
+const CONFIG = {
+  SUPABASE_URL: "https://vvuzwbfzqudxelylocfe.supabase.co",
+  SUPABASE_ANON_KEY: "sb_publishable_bLd5aWGsw86BXchNdsq0EA_YG0iyURl",
+};
+
+const LOGO = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAWgAAAEWCAMAAAB8E/1WAAAAP1BMVEUAAACYoXYFBQX4+fikqZLt7+Hz9PHw8epeXl7JzrOrq6pycnKjpKC8wqWio6FiYmIAAAAAAAAAAAAAAAAAAAAV2zPMAAAAEHRSTlMA/v0P9/NdnvD6CQij+2KijdjsPQAAIrlJREFUeNrtXYu2oyoMpQ0PQW3//28vCSBBwdq5WnvastbMnDm1ipuQd4IQbzrAD+HKXwltDFSudXjtb/wjyAlcYMMDXQ4BCXr6yg/v7QBDn3/WziilrB1lGvmnNKxShi/MD+sNOE8/GDNEgC8bRkAbKRu0+JH1A1ruexco2qhAqpenhgfbw6114CDEcX6oVmCmfzTyiYTxs0jjNzxr8bfwjLzcID8uEX/0ugV4YvQgX3YY0mOtEmH/6HpCG2UfeFp+nlusYO15tjJ6ko5fCze9OkSC08pIuxvGhYAMEpJ2DHwp0BpfnFQEkn2XI4a/L3Jsrb9bMHot2Q9zEMgFF/F0beA7ZSO9tCEV43L8sETYAF8jGpNYor+OJ+aCi3i65prkVxBzHznz5ZXDsxDzJRSNEhAgCcDLywdB7fTno40oowKgX03MzJTRuNDfIBe9mnEazIS0QW1PfzbSyDpO4Rl8oC+EDHT4aKCRmk9G+kJ+J5jcLR+IOAhzNsjZPCfn9YfS9fsATXq10UZ8ZkCGAS1PR1yiNxWVzQ+0zT2PnoB+C7L2enXwW38eo6YIyuVthkw+6w+0WYyKw8ahRmk3R2H3R9qbMNE7/oE2y2yQu1SZiP6LIbdBqf40E8a/kmt8goFZZYjirVe/xheyjw+1E5NClZKPhINgPIDR8Y210uSrfpGip4WGTwCVp3TFkPfMVIBspkUmbiITly8AWto/bpO3ph64hKJAlqE/StzUjRxOIa1DypfGBCL7+KtIJxvXE6nnCegGxn+MGGQAM6kdRTbdeXreX0bam13KU6qahj0TzEdI/00TERNsQb0s+rrDULjv4M8wi+knONnF/y9Ig4O/JwWNkX8KZkRawR8COErB49KPjrQS9R/JiiS3AbINY/8cyDHO9YesRI+zspc/Ov6ImhdTkpW8yD+M9N8g6r+Oc6Bp+CM4/+ERkP4DNP3HcQ7c4+1LBIie/zzQFLV9a3vcq6CfgDOZLm9sjfuZGfURMJM5/q7MAyJ//iCk35J3kO/ZfgrKQZ9+R4kIAqsxLx81PJ9+SzEIH4YzuU3fTfVA77OV8sOApvIi+Ol1L7ER34tLf5JeV2L9XqrHh9iDVaT1G6WKYeLaZ8KMKR9v5DRFxnH52IFK3rsgrY28fDLSbxJF/GyCphpQB28gEwE+VOMo3NPwJgT92UgTlz49rxcp+nL5dJLWYOB8ih4/GeRgt8D59Cz0p3OOC2UwnQ/1Bzn71xx5p7IOzCzX34Cz9Nr0qdTstJHy83G+YFLemUA7UOPlO8aZQKMgHC/yO4C2uj8T6W/gGzLq0ifyDXH7EnJOuvQ5igdorb4IaM88fl67F4lD6M9DemsH/neVmXJ7oxZ7GuvA0PdsfJ5wlHK0ymK3hdNCWuQ5BGNUOA4lFMpTD4iRio7/MLZ0VEBo2kJvRy92umMJJtmoQxmnzi1mRvm2JckzYD2u42jnO1QFD8fZLWpi53iYekLEuVB1Mh3zQSf/DIPEjhAR8ZOr64spYN2/GgeRt6QJE4+tpmFqG/AG8Vl2ng/E05bwv6WADh19TEktSPCvB3q0nG6pUWn0QlaTGjlFv0duB+t+ggfXJISRldwcDiWcnjWuOoeuwyELAefJJiCgDVDAqu+Fn+9b1NDyGVT7uWNXDhzYjWM8vxtHnTF72hZJktNU1XTKRfvNXs0uAIhMXTwGL1E078rxFzSPdM7ZJcuPESle58ZPwvXipAaEmHVemOLGKxo3r26OYyTfv647o/qshEgc/KzmEnSqIJGtlyx+Rjb1lfksayUwl6DincFDSG2zdb77gU4mGXo9avNyVa7/hOLYpxRvPIPhjDjhV+EcDibSLh5/+xIOEg73eKdm2y8DmjWqfx3r+J44IQNbYTNP/ape9UTSWsmvw/kSKrTIzBX98VBDqL66fOcILUz1q9qnf1f4quKTimc1w7EE/WXx2JZwfEUe3g/o0DcFjqZp+wP6gu3q9cHS0NgfyjjwsIsDSRrA/Ag6cY8DewFRdv9vJBPmONXDoVX4GxPScJwo/OkcBfM4jE3D+AOaaR5H5S79ROGSSx/lu/sBzYE+Ru8AcCB/QHNd+qAacfjpHC/hHcaZn84x1zuOANrrMm9lfr9BdsMhQMO79JlJk7Dn99mz6hjb8C04h1QxlIY/fCKTBtD2XThjQNgWQYh0xtkrTapjgBZvAjQhPWKgg3dksSPlhNJfr8P6IJPlXXQOzLOwdBxiImk7lUDQkUZYRvOSTMtD6lpgeBegsfMOognEQzA3DjMBQsWBg14YpWOy+9FgH1CphZ679zHJgPJpjYFYHhHPjoIynyieqXpgXYFf8p2Rhh7gbawVLDyhvGyEVutc0MPy9DFPPvyoc2o8Zgtsyd72V42UkyxDnVZ7Z6i9WwABHpr3Nr4ckfKVoaxXWqn/SOZtKr9KhXll6ZCdyitMKiGiH0A1YtJK672BfpzQkUpwjpVDo4BcZZcr7+qvG0uXphFt3GUx4XR2czh0OGQn++t7Kh3qARpKuz3A998COhBGIIOJYPJmPULQw/+wBhB5olQiWo0Thupl5a5QdaTl7idN9o2EjjERQa5qwUxATjRYkcoLBHBd/rnURakD2mbAw/IrYvWyBvTe9NyLKiykzs4Oro/Xa0bf9I+JVK+iXaH+QQezewXqWFnstnVrcI+91Y6GL5py4WOEHKAqgwACsWOheKB6HXUGVk27Nf0pnI1yTn2UZ+3j8bZhPUVppEx4WNuPkLGHsBwgyhonqj0KpscGA+G8oux6V2G7P9Cy5nR4XCKd92iCd8I6rwQydbuhecrJp3WY04A2O3LLDZUE557WAX0lT2t/oCueDk/Qe5WUIn56zQRLvqMTKbpajrY30K7mUtrPLAop9GQzyFX/6Kmso5ZusbtbqeJSGs3u74F8sAm1tCefEVZLIBr3BdrVArPj3rln3mZzAppE7Y2Dc5s61ATV/kCPFY55QKYOtnirG7sYCj2Zol8BtKix6CMYJhoGtuW1g7djHfIVQB+UEFUvZQxK+7kEXfFgyr2FYWUtD3pxqCathl4OpwN9ORroCpEdBXQ93q7OaOQwmxZUeNruFP1KoGG5Ramyz50O9FIjkLs2Paj21T3sYKPaFn2LozJrKURyd53reDWaCcMKRU8Pg1dVvS+HHs8A2ppjMt4pfGeXPDplbkQb8uUNpaDXFdVLDjvPYemaVwap7JijupZ6h53OQQnpBfrllA2iqg0NOz+lArQaDQh1UG2BXYSAVWjMiiHV2MbhxRRdL/7bu323regBqHccQ9FVAwlTMCw2WfRbif7EeCW8DuhqZoc4FmhrbvZ2VPlXv1I5KnP79eg4fQ3S6I5+QWbHAmhlBnlYBA8VjxW/dEpVkMf3cyj55ylAe83gQO/Dhk43kgXGX0DUWutXAD1/79F4qyLEZg85ohw1vG05CB5pI/SxUKPGAUqrE4D2ZqHCOI44BGjMqdxeoXK8ozp0kzoHaO2BHilx9oheLPBU3bkNeWIHUrV/SSWr7OxgoNEkHiQGl7zScwTQ4qkGe/LoFkeUDHEG0BjGQqBDKvghZY1CbwZaYgpTkYy+/3xUo95u74jx7BmYdG/kkT41yKkkWwAPVSz7AT23g4LSXqn3OhpoVAzkppywf3/VwKU3nsalj2QevRhlKHCUrwZak+l/ZLw0uAyxjGAT0jv2dKAEtSJwRknLrwC6nzNMShnSTZz3eGU6W+5CSb1bC6T2crSEMgu2cC8DeuHkGT1z7qGJ8yq1PCPq8VCwrUDrHXy2hG3IbOVm7zrQcCDQxDSgYY+hep8cxmtOmi1Qw+bjKb2uqbf5Th9UUUQtjuf5RaB1Lf5xLNCXeCJMg6LJuVYhX8qRDvVR2w+73NpgSBoRjp9rvjmsV1LgJjXTWZi8GQflkXpItT6cokFudcMGB7nMVRDAR97dGzZ6/MbWIpfRhJAPPOBaUK83AnKxqHjIkDcV+I1QXOha3YPaG+hZXHKMmbYRWuzHDsxBLoMegLTgNK8vy2d6atjCseGZHuzUe6dKszHWGAppDboNHM5ZFGVuUNRt5q4ndJm9WOjF0ntrd/VnLbNJ8fBmbXooWV+sWBlLRUCzEeo96USwbRkxnoqeaIhqDbT4MKSj5yw7W09M5+hhzWFxkqtUuTDX7xMlLVSyl3eOGVbSdj2IitYcEqHkaY3RoKPGA6OkdiV4jFYqfw+FQZKZlXF/VMwfihOOT/iXKnwYggYzwehXGUtQYdqVDv9VZRFNmbfiiX0At3R1yZ0T/itAe7Ztw/ZHvcqQOa5D/bAqgyGrO51DPSUSLLzTT/iXCOoylon9oMZlmGZUyJMBjxzTphJ91qyO34lQ4TjXO3bPJl3sGWy043eXi9tbkq9yAnobMErlUlBqBIF8YkHVxKaf6ptCMpHfpNEaEamAkvqqfrkibSWaZzAHejygtGJmG5KbBQKX9o+XOa8WbtvrMwMZG2Kbmg46gZpS+FSvEL/khQ+G9KBaJnBsgmW0rXlUyjzhHijkPgd65xoWfOJsJhZDTSEGjZIiKPQ6bv+Nim80CvwtiJvTTsZzoWdNMJ5uyiJDsxR4+H0ZLq5HzWzhm0SSRpKyR/egmVOpnMwWh8ssL9NhDk8ER8KrhJWRsdMXYV4uc/909xtU4ycW26+6tmWrknSc9Q+8qcqr7V0n1ki0iPJCxeA/BTqe0RJomqQp8wrledL5Px2DRqdbQSMQt3VfMGPEeaDNUljsXgteB9oqKDggKflPnAQQe0LMr5dFr4h/bMRuWQKq/UegIWee+T9q2XpA7l90X+4+OdkHwesjOUKw+cVooVwl086IkjvKf8EpH9D7bGeQcL1STEtEoMVir+7er2OedhhjOlZHTiG5lu82b1UbxI2eSyOZTu6JHOSfKDIJgDrnWcVejiwpG9UNh8q2WkpVu3dCCaT6jRQ1szJ7vQ2bNLmStrSLldGQJxtdynEhzLkX6NHCyVYbHq1bWtCDqnOZozZG3ciAJH/kPNK0ezw4PSHRlrWEOuXSmsJDQMzDrrxKdI7JKSQGHmi7AMmEJlWB6Y/rAFcehc4UI3A2rt4a0c7uU9yDXi9wNv96N+ztZug45Wkm8rBay0jDNnFX1MWCOTjRrwwVFzFVQFbNAFKnEMlw4LknGk2uMTlXz2jnKwhWfmOLyPi1aZ3yA6mhFvacMnNZK0uSSd8vNpUk+R4Cdja4CoyiEoeoHo3ymIKpSZOw9M9IM7EE9NwTQZ5wTaaivFRcHaMKPlS0eGzI5Pc82tpaeVBqpeIgcPHFzRLQKiWXZqBHVDvQVTeJl4iRDPdiT5QXO06LFnlCAhpufqbkKsDsu0njt8cY4KkkzUaYyKrAt/Pv0QclfiwEBLXF8YviZz+9JRqPwRxBjduzHYnbwuPpxCALR69M3qEc8FJ1FjHaDDQCOLnt8esoQEj/GuQl8oYAtMx7alrW2S8o9k56i6JJemoYBP5fkuSPqyT3b1nmdzGRXZgNpuwqgonAsMkkH5OBSI1w6YKJ2OgHXB5FfwWjmyQ7Znhb9pZpE0sTO45OB93KJd3LOdCRqsPUDPnEB9pXuCiENfsOZxUyoYdLopB6FAbc8L1J31BI0YbESfruAfkWpC0TKVpab8oDIKAh8A5ENS0DBqQRGmOtDrRKXIZ8Zcp/AAZzBrEnmw197Ii4E9XlTU1E3UevFT136cu0GWgVgVaTKeF1JVorYgu4Ga1k31E5QYdea4Le04uFMSqZivyp6M/WBPQl7lV5OeKAEAzdKatS53ekSYOu9OBKNDZwZFoBysVAh6mVnhy0tQEEWhe8XoS2rV7x0jFPxeF+Ca/NyWWSNlixIsMqV0qWZOL7gRdd4uYIjv3gXcpAx0lG5S0sq5xQt2raJlYP/m7BJMbXFJRNSjzaKnpNe0gzLUjVfzKWjhBisd0k6EHGqZInjLp7InNDyrWhQ3xo6Zi8B5DjeFN8JXQbDBwnsWnk6ricdAfJ+ItMks1S2fCIUxtVmgOhqQ0mwlDQxtCuikBPt7EYVUuLR1cEug6kDyakcGI+liTVZTByNN44818PbDS7iffFGtU4lAuYpRXsCU+PhlL+DQXi/LwRVToYPsRdPNlKzIBBhPH/0dRK7dmmHqDULjS32ZS0x2UQdbgPbJILkrFUqYJoDW1bCb8owoLCQIsXJm6GqJGGNTDTaQwySvf4OxsZo7+Z36aoyRuBi+8XTdDlxt9bamKa9pge/9QGEMM/1A7QoMbF2tZhyFAj4dBfJqQV6BhEwutp15mVRhD0CTbU9IuGoo/eOG9lhM5Kaq1MyoOysRM6CUoTe+V6MrSoCSB8JiR2BUlKWhkCTZqe0gxoGxgI/i70siWXuMVJoFVpCGC0ejAJUBKxkRct7KG9ge4pNqSxqbtYZp7HsKoO9aygWURUBNOVPtYP0mrjZ2Tv4ILZJK6inFUBaDsGZz0hEtI0woIi09fG/x7IxNAoChWRtSHbkIBWBdA2M2wSE5q68FIJo5f+VOEhaIOSFPHKLRU30jthZsIx7eEcxv2ja1/n1JicIkO7lDFf4N0aU0zwYb4MrhdQ0E8bwJCpTJRniVZJEEVSjtwpJdqQhgKx0jOIMUXhzhsMI91mRL+iN81tFKQhuxxtG0Nc0D8Ys2Swi3HI+TDQ+3uRtqyxsSdVkorA90m0H9D5dyLd1a7Y9ZSrZ6czrQkE0iVFR8kkaoXJMd282OlrUPZJR7Q80Q/Y8tcvHRqMpABN/F2RTOcUs5Y1xm5tDu6UCpvzBkNL7PjZ1qaPLD/IhcqN1BtZhN68sav/4pmpn7IoVZrMklAqBoXSpKbXJFH0lJ2yuF+gq16w9xC8i+3pPUT2XFQNIUROOU8kKZ7kjOFsBeTZOtWQ4dbXMT3pn+vJAT4G54lloZiLxKpXE0Y3AJOPESE+r7X4ILz+P6ua9UKGf9wcIne0BiYLfkNw7WZX6QL/KKi/hLD3vscP5t/Yl8b+2NNhx6ue90ftxEBh3y9tud8RlfoAa8/vwYXRu81Lskn2Q7BV6M7OwT+TY+/cPzx99oX4ljiTx+ZTbQ3oIL+Hz96oFoXbuw3Faak84bnurH11sTeQFlSeXsvxfYai9Tpo0HrlteXR4aoaKlT2NYThrdRwdo2DbVVTsdIKmle4Xpt0b7wprqGGlqNk7i2Zyrn07HLdcK2kX5eOCASg19Nb4lTIwO9rQOf3qnyk87Mb+4DANrWiM3ktRycH/Zi+ejHIDp0z/vJ6dSbWhXTd7NbofoSlnwL8lTSk1jD7PT6jk2U0g66n75QVi9PvZQGTA9XN3vIq77caOfv7panAXPUGPU1nqG9kJ26hGIpQmV2wmIIHpBvAEMNucjMH0/dkcPM/XkK69RBJopAR+WalSeym7/HQl9+d0/UzWpweUwJdncr1OpCbfP6O06czaemEnh7bNSkwowIzqLvqHDwgzfrW4OrP3+sbrKP+dp1ZELTOb1DmDeaHzA7hrABNTm8GdMEc1bU+l1uF8eaJlqvoYMhfhL7qsGSoiDl+daBxEi3xTiFBka+8NcheXltIm8KZ04smRVeBFlWg6aMqRbeBJjjmXGD67C4cq6rhBN2k6J5vl5lIbAGN1N83owhs6fxT+2eAJqT5fbewDtGgjpma8BzrICpZaCj5MwcGUuQeZq+8ZM+4KPcrJ3rYCLRHWou6oAPNr4P6Vc236wA2UnR+hCse36DoFtDQBrpbRDP5PEX0ymLGpbmuAU0aB7/k6sQ21hGQrmvUTgyFUIF1oIMk5mQE8CTQrf20DegVir4uUugKcu9j1NMBJ+ga68An3viN7w1h2Mn7fQH7UNU7+r546uy1lkAbUuQZo7yfBvQd9Wj/oozdzn3/BbknKdWXpFXl0Ubf11DpCkGt3dCVLKxK0LpcEFM9CU6WaLi8s7rTgO4njbupHpRbOogTmJNWTUEoiZ72QxXo+GuM1BfsdEmtPdxn268aEWJv1xMbh66mfb0WaNd7a7XnSN9nqV0lBw96x4ygq6yjLzmHR6VN0dGY0PIRsc4Zu65p3XMyAvYsOAvoeAOXVUE5m/tSVvrNqK+PgGavl5WEJtDBD6HZxuqWqXyeRacPJ17er1N0lU2dyToYSXdrQF9vwbUhHwCN1jEsLM+CnoqXjyVjwIzNGldIjx2YeuIesA5uZ5R+hJcDHRw/24DuyDlqro+BnkShTLcQdMp0osGOzy10YPAfZ3Yj5tamlw/pO9O9u1WtIzyqz9MtxcRLgc5pTtuAvqrS39DWo9USFcfvPNvOmvQDncXdzItFdfbT427Z4FwKTaZ1YG6GMPlR/WlAh1eH3kz3uDctw2kdbteHQPf95C/IBDUA61xWso4pS3yo+2fIfpdZ+elWtBPJiMLr0VlvLF0dLwXahZQOTKRs3EJUOO3E8roVraOGCg8HzSg6sVp9XcqPuQHsf75nhNqsIzh4ubtFnCUMbzEdlIm328yuvc4kfZcdaGYF6AnIIXOlwhnZ1SlXVG32wqLvNHDv7UJqtuxeqcuYzEspWhPvAKMeWoZ6jri/axNoxk/9ozNHpeDdmsrF3kUxlxFVVNyZUM3qyVLfbjuVhsIL9VKKpt2qB8nMCle/x3L+2W/eLSMzd+aqZn508UC3LTwVrlRjMuvtHTAJu9l7h67ek4COrKyw/aBO0b2eTxqaQEP+yBNRD0w8TRbGQ6Bn5JfDGBgGyhL2/gzQxdVneu86vfA8slvPLhVN1tELjgrzlzKd7TmgnSseVobpngD6OsAUaT8T6Eq4f7r1zJHkNdgG0HiPQv1y2UgE6Fd4NDRZB1NHhsB+uDO0CXShdUT6MOdTdFfzo2egC4Oww3T2JutgnIMazWbeobfz6GRdh6SFyaCKzr4hc4O+zIPPjv8btSa9iTtDO/fGPQ3oO9ZauDbQPXdxUN/kGtCUA6ImVDTVBDOOWjVYWAJVV9OjofBXlC+90JOyTpXyETQL9nT6dNYh8SybBe9gFJ0FP8VL6qwDOCqEoi5QaRgs0eXiss8viuVoSy4Mqjuj0VDfvTTBexHS3vwMWGbB/qzjcV7HzH1fq9Mobj1kgu5FlaIJFzWf0H05wyVF01fN3LimbA43d/nPYq5FaszcwUDGTqbpSe95qR7tmDj3WrWGdaDTtVI77lzqZok7wyoqvWiyDuiZBzT7iyp+rMLRXebGyBrzyQJFVim6DAk8BTTbbk2gSzKtBjs565jirbrMOOjayReLoVeAdowj8KTfHm7rKpuoCsO+SBJcBfrGzVBw10cvZorrzWPvXV8kRt0qGUcMaHzj+xSVagHd53nWJUHf1jqy1Ox0Xemr75LC/VkBmm8/WfF8XYc6PrLhKUs6Zry+4dst3KQochTj0mKddQTnu3b9CtCPUJnzaMhW9sShg7SdKB2uq7cs821q8SORbzFZpwDc+w3s0u4h0PcyKfVa9TGXERbg6T+DcCtAk5V3Sw6+JutYRyVlsSy+i06RvES5/QOS47B+yzusUDT5svXMYxlFr2COm4lNO9N01YoieBwrC5hrtwzhFEC70oP7gKKJT3Uwl1Bdmav7CBVd2I6xAbTDNkkLuqcDQXst1m9ZskYWP3KBQ+PIu5YJWT1LHAKK5DD/ZBGSdDymOYU6WWx+ptKXFO1nA5xLwyrQ1Kh96thQ1zq2obJkHQzna9mIX7NV6Q2xJ+2YGVRSUn47gwfdUA8VjhAXsjxzKLyXYUkPd1jJsUSoemwqcm+5PivBWUbSLX/0xEiTbwFaejQz2frMuHWRbpuTEWISTI68xuh2zwygIbM2zRQ2Rkr8DZkXJCVNyWtDYeO7747n9eqhSJDQPG3XLwX/tAvNxjruOO5hBWjsLpGvbfqjp9d2qYCkBjRPwCp8QmwxKYujawScliY9cDdrfg73dxR7liU53jxFD7JrZXEu9PNu5lPtZ/nRoNdzM2EdaL4l5iUUopbjbmCFdWSC0rxciVkxxA5XZtyZ8uwGw5coC8meGRZcD5br2qVm7j7X39rzEG6p7Gq1xhNn3KDCOrJB0LUc/9yqaLMOYFJn9tieB+/MWiJ6eYAiy9WVMOtaXqUPuaoJKm6uF3ULNaVxWY7RRhqWSZlLoPmUoV+naLEiDNnES1WAC55OrVH03WtOfC+0PQwsvtC5POu1pGQdDuNjekQrWby71dLcQbRUzW557Fg1JUxcKyKsBXSTorlVW7qoUJUtAtxd6/1CJuo0555FzLQozztgqc/MVGvHj261XuKVGrVADIu8Pggbeuia7O4R0Nj5h7H0/wE0R6V4cCFIZIuiu8FrZE6D5ue6Se7in+Xx1lTpFoneqby0DCLhb3TFN9OpRt0Gen0rErGam1YBWvCU2ZK3PgU0dwbPkrUKCV8FupMiZrqXS9Q1g1YsfbhLrVEbHoBO6kqzE2x3hKVJWs63Fe7Afva6URH119/knCOJSn0Tky7sVjWVngMNS8GQ08gyf+iYJjZL6mLcjfoVYqmBCGE9cb8PJuY5TgZXEa82ZjBa1Kuw6WNgp5eEW4diVPSGD4F9NiptQzs1/x0RpmKoMrla/T49FK+P95eDaZ6G6ir1Tv6bxmDFtKk0xMK2khWgqXlbz2sEgtFLbfEWFcHZBGQ1yxq7cWV+vNbj7vmhFavmdiAaCzUlruo4F71Wk846eeukH/WntRHZUjzvep3XvH9w+u3qwa1zenKztNENtfxpDZzbuMw5urrhxODFq4hG0yY66KT5leprr6ICkyQSAHDcufXFcWwPcNbwdAu/f+wd9lqKfvF8xIPWCZ/dJO3XLesbF/W36r/xG7/xG7/xG7/xG7/xG7/xG7/xG7/xG7/xG7/xjWNT++5G0+Z8zJWADff9aphrcRdY9BVf6Umuf4CuDbf9jLN0tieVjPFf6lgzQN2E5octPtkZ/9s4BwHZzxDtNfSYwupK6gWsy2oe7pRi2fBjGBXO3GQQQKfdmpwkBqsnHPCovuu/l1tjYnsaPOHDUyH+qkwZdBC758ubzoRORx7iL8NJz/hpTkqi7DCHHf8Ho7+boB1PiWef3GMJepEzLBc1v2EMIbUtNtPgdWGe2u8pIVCfn/nxDkB3Zap0lxpfiBrQrBZxaohDWXezegjPY+4soxa+WCxiS77BGDPcGLdOTWuLhvYB6C62oShPCknFlyLWb7G61A4bk+ihk/DlrKPL1XxQQIqkyCurItAevPu86EGmspWuKO1Ih1ggR/eqh/ti0yWkG2dlmP22Q1osq1+RDWC3HTEHuqMariHWhLI8eEcFQZ028OXqXaRo0LNCDSxmivQ7E4Yy5H1386Na7ljkNVBHS9bRNTbl66TR3w50SqDvDLCK0zsKwlsN6E5Rhv9QGDLdlWpU8V6qKxvcpqLQ23ebhwzoTIbeAOyQseLffb3+b9AF0Axk/NIENDWMiPVH8wq3bwRa3u8dwyG0CsBjvXJHkVK967R2ZW1Ph2yDuJAoWlaEc+BEbIACXw70MNNwoXlwByJ6v8bDUTIfpn4sgQHhNZPjBJspBAfIst/HV2odrCphqmjtOqoGN7NqKRl0DDonM1EtysBQzO8Z0D1vA2rvgtKTtGmsY/1aPj2pd6xmFAxai8YEeMp6eNKWFdWe6UzRBDSVCWuy3SXk89X9V+6aKuqMbp1G9UUGSz/HPhTxSX7QXdQ6TOAsgxbhCE5Ppx5i1aMi1wWFJXTPhbJEWP6cSh600gCM3VadEwRsX1qGoG/BDtSJamXyingZSeSdivg80LFvRTdo+GpVGtyA+HBJaMCLreDKw43Oz0W9RSYu5c0BO9MR74HrgjfC4zYgNZ70XzboWx2wXvMXaNGzinDIDYxY/81Ql0wrEA8/nuRnYvJTyWgqnUsn8f4itOzoDPar+BfoyhHJobOtKyOB1PE0fE/3zqXPgFdqvgHU/wE074/t3NtYXgAAAABJRU5ErkJggg==";
+const sb = supabase.createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_ANON_KEY);
+
+
+/* ---------------- in page dialogs ---------------- */
+function uiDialog(msg, isConfirm) {
+  return new Promise(res => {
+    const bg = document.createElement("div"); bg.className = "modal-bg dlg"; bg.setAttribute("role", "alertdialog"); bg.setAttribute("aria-modal", "true");
+    bg.innerHTML = `<div class="sheet" style="max-width:380px;margin-top:18vh;border-radius:12px;padding:20px"><p style="font-size:15px;line-height:1.5;white-space:pre-wrap"></p>
+      <div style="display:flex;gap:8px;margin-top:16px">${isConfirm ? `<button class="btn ghost" data-v="0">Cancel</button>` : ""}<button class="btn" data-v="1">${isConfirm ? "Yes" : "OK"}</button></div></div>`;
+    bg.querySelector("p").textContent = String(msg);
+    bg.addEventListener("click", e => { const v = e.target.dataset && e.target.dataset.v; if (v === undefined) return; bg.remove(); res(v === "1"); });
+    document.body.appendChild(bg); bg.querySelector('[data-v="1"]').focus();
+  });
+}
+const uiAlert = msg => uiDialog(msg, false);
+const uiConfirm = msg => uiDialog(msg, true);
+
+/* ---------------- tiny IndexedDB queue for offline submissions ---------------- */
+const IDB = {
+  db: null, mem: new Map(), broken: false,
+  async open() {
+    if (this.db) return this.db;
+    this.db = await new Promise((res, rej) => {
+      const r = indexedDB.open("cc-queue", 1);
+      r.onupgradeneeded = () => r.result.createObjectStore("queue", { keyPath: "client_id" });
+      r.onsuccess = () => res(r.result);
+      r.onerror = () => rej(r.error);
+    });
+    return this.db;
+  },
+  async tx(mode, fn) {
+    if (this.broken) throw new Error("no idb");
+    try { const db = await this.open(); return await new Promise((res, rej) => { const t = db.transaction("queue", mode); const r = fn(t.objectStore("queue")); t.oncomplete = () => res(r && r.result); t.onerror = () => rej(t.error); t.onabort = () => rej(t.error); }); }
+    catch (e) { this.broken = true; throw e; }
+  },
+  async put(item) { try { await this.tx("readwrite", s => s.put(item)); } catch (_e) { this.mem.set(item.client_id, item); } },
+  async all() { try { return (await this.tx("readonly", s => s.getAll())) || []; } catch (_e) { return [...this.mem.values()]; } },
+  async del(id) { try { await this.tx("readwrite", s => s.delete(id)); } catch (_e) { this.mem.delete(id); } },
+};
+
+/* ---------------- state ---------------- */
+const S = {
+  screen: "boot", adminTab: "dash",
+  user: null,                // profile row {id,name,phone,role}
+  loginPhone: "", loginBusy: false,
+  draft: null, lastSubmit: null, submitBusy: false,
+  expandedSub: null, expandedPhotos: {},
+  filters: { date: new Date().toISOString().slice(0, 10), eq: "all", status: "all" },
+  errors: {}, showPolicy: false,
+  subs: [], subsLoading: false,
+  queued: [], syncing: false,
+  _keepScroll: false,
+};
+let REF = null;              // { types:[], equipment:[], sections:[{...items:[]}] }
+
+const fmtTime = t => new Date(t).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+const fmtDT = t => new Date(t).toLocaleString([], { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
+const todayKey = () => new Date().toISOString().slice(0, 10);
+const uid = () => Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 9);
+const esc = s => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+const e164 = p => { const d = String(p).replace(/\D/g, ""); if (d.length === 10) return "+1" + d; if (d.length === 11 && d.startsWith("1")) return "+" + d; return null; };
+const eqById = id => REF.equipment.find(e => e.id === id);
+const eqName = id => { const e = eqById(id); return e ? `${e.label} #${e.num}` : "n/a"; };
+
+/* ---------------- who can use which module (the database enforces the same rules) ---------------- */
+const canCircle = u => !!u && (u.role === "admin" || u.circle_access !== false);
+const canBarn = u => !!u && (u.role === "admin" || u.barn_access === true);
+const isBarnMgr = u => !!u && (u.role === "admin" || (u.barn_access === true && u.barn_role === "manager"));
+function setModule(m) {
+  S.module = m; S.draft = null;
+  if (m === "barn") { S.screen = "barn"; render(); barnEnter(); }
+  else { S.screen = S.user.role === "admin" ? "admin" : "operator-home"; render(); if (S.user.role === "admin") loadSubs(); }
+}
+
+/* ---------------- reference data (cached for offline) ---------------- */
+async function loadRef() {
+  try {
+    const [types, equipment, sections, items] = await Promise.all([
+      sb.from("eq_types").select("*").order("sort"),
+      sb.from("equipment").select("*").eq("active", true),
+      sb.from("checklist_sections").select("*").order("sort"),
+      sb.from("checklist_items").select("*").order("sort"),
+    ]);
+    if (types.error || equipment.error || sections.error || items.error) throw new Error("ref load failed");
+    REF = {
+      types: types.data,
+      equipment: equipment.data,
+      sections: sections.data.map(s => ({ ...s, items: items.data.filter(i => i.section_id === s.id) })),
+    };
+    lsSet("cc-ref-v1", JSON.stringify(REF));
+  } catch (_e) {
+    const cached = lsGet("cc-ref-v1");
+    if (cached) REF = JSON.parse(cached);
+  }
+  return !!REF;
+}
+
+/* ---------------- boot ---------------- */
+async function boot() {
+  if ("serviceWorker" in navigator && !window.DEMO) navigator.serviceWorker.register("./sw.js").catch(() => {});
+  updateOnlineUI();
+  const { data: { session } } = await sb.auth.getSession();
+  if (!session) { S.screen = "login-phone"; return render(); }
+  // profile: network first, cache fallback for offline open
+  let prof = null;
+  try {
+    const { data } = await sb.from("profiles").select("*").eq("id", session.user.id).single();
+    prof = data;
+    if (prof) lsSet("cc-profile", JSON.stringify(prof));
+  } catch (_e) { /* offline */ }
+  if (!prof) { const c = lsGet("cc-profile"); if (c) prof = JSON.parse(c); }
+  if (!prof) { await sb.auth.signOut(); S.screen = "login-phone"; return render(); }
+  S.user = prof;
+  if (!canCircle(prof) && !canBarn(prof)) { S.screen = "no-access"; return render(); }
+  const ok = await loadRef();
+  if (!ok && !canBarn(prof)) { S.screen = "no-ref"; return render(); }
+  if (!ok) REF = { types: [], equipment: [], sections: [] };
+  S.queued = await IDB.all().catch(() => []);
+  const url = new URLSearchParams(location.search);
+  // People with both lists pick one each time the app opens. People with one go straight to it.
+  if (canCircle(prof) && canBarn(prof) && url.get("m") !== "barn") { S.module = null; S.screen = "choose"; render(); syncQueue(); barnSync(); return; }
+  S.module = canBarn(prof) && (url.get("m") === "barn" || !canCircle(prof)) ? "barn" : "circle";
+  if (S.module === "barn") {
+    if (url.get("tab") === "report") B.tab = "report";
+    S.screen = "barn"; render(); barnEnter(); if (B.tab === "report") loadActivity();
+  } else {
+    S.screen = S.user.role === "admin" ? "admin" : "operator-home";
+    render();
+    if (S.user.role === "admin") loadSubs();
+  }
+  syncQueue();
+}
+
+/* ---------------- online/offline ---------------- */
+function updateOnlineUI() { document.getElementById("offlineStrip").classList.toggle("show", !navigator.onLine); }
+window.addEventListener("online", () => { updateOnlineUI(); syncQueue(); });
+window.addEventListener("offline", updateOnlineUI);
+setInterval(() => { if (navigator.onLine) syncQueue(); }, 60000);
+
+/* ---------------- offline sync ---------------- */
+async function syncQueue() {
+  if (S.syncing || !navigator.onLine) return;
+  const items = await IDB.all().catch(() => []);
+  if (!items.length) { S.queued = []; return; }
+  S.syncing = true;
+  for (const q of items) {
+    try {
+      const photoJson = [];
+      for (const grp of q.photoGroups) {
+        const paths = [];
+        for (let i = 0; i < grp.dataUrls.length; i++) {
+          const blob = await (await fetch(grp.dataUrls[i])).blob();
+          const path = `subs/${q.client_id}/${grp.key}-${i}.jpg`;
+          const { error } = await sb.storage.from("photos").upload(path, blob, { upsert: true, contentType: "image/jpeg" });
+          if (error) throw error;
+          paths.push(path);
+        }
+        photoJson.push({ title: grp.title, paths });
+      }
+      const row = {
+        client_id: q.client_id, operator_id: q.operator_id, operator_name: q.operator_name,
+        eq_names: q.eq_names, engine_hours: q.engine_hours, answers: q.answers,
+        photos: photoJson, flagged: q.flagged, flag_reasons: q.flag_reasons,
+      };
+      const { error: insErr } = await sb.from("submissions").insert(row);
+      if (insErr && insErr.code !== "23505") throw insErr;   // 23505 = already synced
+      await IDB.del(q.client_id);
+    } catch (_e) { /* stay queued, retry later */ }
+  }
+  S.queued = await IDB.all().catch(() => []);
+  S.syncing = false;
+  if (S.screen === "operator-home" || (S.screen === "admin" && S.adminTab === "dash")) {
+    if (S.user?.role === "admin") loadSubs(); else render();
+  }
+}
+
+/* ---------------- dome gauge ---------------- */
+function domeSVG(pct, flagged, w) {
+  w = w || 150; const h = w * 0.62;
+  const cx = w / 2, cy = h - 8, r = w / 2 - 10;
+  const arc = f => { const a = Math.PI - Math.PI * f; return { x: cx + r * Math.cos(a), y: cy - r * Math.sin(a), large: f > 0.5 ? 1 : 0 }; };
+  const full = arc(1);
+  const color = flagged ? "var(--bad)" : pct >= 100 ? "var(--sage-deep)" : "var(--sage)";
+  let fillPath = "";
+  if (pct > 0) { const p = arc(Math.min(pct, 100) / 100); fillPath = `<path d="M ${cx - r} ${cy} A ${r} ${r} 0 ${p.large} 1 ${p.x} ${p.y}" fill="none" stroke="${color}" stroke-width="9" stroke-linecap="round"/>`; }
+  let grass = "";
+  for (let i = 0; i <= 16; i++) { const gx = cx - r + 2 * r * (i / 16); grass += `<line x1="${gx}" y1="${cy + 4}" x2="${gx}" y2="${cy + (i % 4 === 0 ? 10 : 7)}" stroke="var(--sage)" stroke-width="1.4" opacity=".7"/>`; }
+  return `<div class="dome" style="width:${w}px"><svg width="${w}" height="${h + 12}" viewBox="0 0 ${w} ${h + 12}" aria-hidden="true">
+    <path d="M ${cx - r} ${cy} A ${r} ${r} 0 1 1 ${full.x} ${full.y}" fill="none" stroke="var(--sage-wash)" stroke-width="9" stroke-linecap="round"/>
+    ${fillPath}<line x1="${cx - r - 4}" y1="${cy}" x2="${cx + r + 4}" y2="${cy}" stroke="var(--ink)" stroke-width="2"/>${grass}</svg>
+    <div class="pct"><span class="n" style="color:${flagged ? "var(--bad)" : "var(--sage-deep)"}">${Math.round(pct)}%</span><span class="t">${flagged ? "flagged" : pct >= 100 ? "complete" : "in progress"}</span></div></div>`;
+}
+
+/* ---------------- render ---------------- */
+const app = document.getElementById("app");
+function render() {
+  let html = "";
+  if (S.screen === "boot") html = `<div class="loading"><div class="spin"></div> Loading…</div>`;
+  else if (S.screen === "no-ref") html = `<div class="login"><img src="${LOGO}" alt="DaBuurma Farms"/><h1>Spreading Checks</h1><div class="err" style="max-width:340px">First open needs internet so the checklist can load onto this phone. Connect once, then offline works.</div><button class="btn" style="max-width:220px;margin-top:14px" onclick="location.reload()">Retry</button></div>`;
+  else if (S.screen === "no-access") html = `<div class="login"><img src="${LOGO}" alt="DaBuurma Farms"/><h1>No access yet</h1><div class="err" style="max-width:340px">Your number is registered, but an admin has not switched on Spreading Checks or Barn Checks for you. Ask your admin.</div><button class="btn ghost" style="max-width:220px;margin-top:14px" onclick="signOut()">Sign out</button></div>`;
+  else if (S.screen === "login-phone" || S.screen === "login-code") html = viewLogin();
+  else if (S.screen === "choose") html = viewChoose();
+  else {
+    html = viewHeader();
+    if (S.screen === "operator-home") html += viewOperatorHome();
+    else if (S.screen === "check") html += viewCheck();
+    else if (S.screen === "success") html += viewSuccess();
+    else if (S.screen === "admin") html += viewAdmin();
+    else if (S.screen === "barn") html += viewBarn();
+  }
+  if (S.showPolicy) html += viewPolicy();
+  app.innerHTML = html;
+  bindPhotoInputs();
+  window.scrollTo({ top: S._keepScroll ? window.scrollY : 0 });
+  S._keepScroll = false;
+}
+
+/* ---------------- login ---------------- */
+function viewLogin() {
+  if (S.screen === "login-phone") {
+    return `<div class="login">
+      <img src="${LOGO}" alt="DaBuurma Farms" />
+      <h1>Barn Checks and Spreading Checks</h1>
+      <div class="card">
+        <label class="lbl">Phone number</label>
+        <div class="phone-row"><div class="cc">+1</div>
+          <input class="inp" id="phoneInp" inputmode="tel" autocomplete="tel" placeholder="519 555 0100" value="${esc(S.loginPhone)}" /></div>
+        ${S.errors.login ? `<div class="err">⚠ ${esc(S.errors.login)}</div>` : ""}
+        <button class="btn" style="margin-top:12px" ${S.loginBusy ? "disabled" : ""} onclick="sendCode()">${S.loginBusy ? "Sending…" : "Text me a login code"}</button>
+        <p style="font-size:13px;color:var(--muted);margin-top:12px;line-height:1.5;text-align:center">By providing your mobile number, you agree that it may be used to send you a one time text message to verify your account. Message and data rates may apply. View <a href="#" style="color:var(--sage-deep)" onclick="event.preventDefault();S.showPolicy=true;render()">Terms</a> and <a href="#" style="color:var(--sage-deep)" onclick="event.preventDefault();S.showPolicy=true;render()">Privacy Policy</a>.</p>
+      </div>
+      ${window.DEMO ? DEMO.loginBox() : ""}
+    </div>`;
+  }
+  return `<div class="login">
+    <img src="${LOGO}" alt="DaBuurma Farms" />
+    <h1>Barn Checks and Spreading Checks</h1>
+    ${window.DEMO ? DEMO.codeBox() : ""}
+    <div class="card">
+      <label class="lbl">Enter the 6 digit code texted to +1 ${esc(S.loginPhone)}</label>
+      <input class="inp code-inp" id="codeInp" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="······" />
+      ${S.errors.login ? `<div class="err">⚠ ${esc(S.errors.login)}</div>` : ""}
+      <button class="btn" style="margin-top:12px" ${S.loginBusy ? "disabled" : ""} onclick="verifyCode()">${S.loginBusy ? "Checking…" : "Log in"}</button>
+      <button class="btn ghost sm" style="margin-top:8px" onclick="S.screen='login-phone';S.errors={};render()">Change number</button>
+      <div class="note-info">You stay logged in on this phone afterward. No code needed each morning. No text after a minute? Your number may not be on the list yet, so ask your admin.</div>
+    </div>
+  </div>`;
+}
+async function sendCode() {
+  const raw = document.getElementById("phoneInp").value.trim();
+  const phone = e164(raw);
+  if (!phone) { S.errors.login = "Enter a valid 10 digit phone number."; return render(); }
+  S.loginPhone = raw; S.loginBusy = true; S.errors = {}; render();
+  const { error } = await sb.auth.signInWithOtp({ phone, options: { shouldCreateUser: false } });
+  S.loginBusy = false;
+  // Same screen whether or not the number is registered, so nobody can test which numbers are on the list.
+  if (error && !/signup|not allowed|not found/i.test(error.message)) {
+    S.errors.login = "Could not send the code: " + error.message;
+    return render();
+  }
+  S.screen = "login-code"; render();
+}
+async function verifyCode() {
+  const token = document.getElementById("codeInp").value.trim();
+  if (token.length !== 6) { S.errors.login = "Enter the 6 digit code."; return render(); }
+  S.loginBusy = true; render();
+  const phone = e164(S.loginPhone);
+  const { error } = await sb.auth.verifyOtp({ phone, token, type: "sms" });
+  S.loginBusy = false;
+  if (error) { S.errors.login = "Wrong or expired code. Check the text and try again."; return render(); }
+  S.errors = {}; S.screen = "boot"; render(); boot();
+}
+async function signOut() {
+  await sb.auth.signOut(); S.user = null; S.draft = null; S.screen = "login-phone";
+  B.loaded = false; B.ref = null; B.draft = null; B.lastCheck = null; B.rcpt = null; B.rep.rows = null;
+  lsDel("cc-profile"); lsDel("barn-cache-v1");
+  render();
+}
+
+/* ---------------- pick a list (only for people who have both) ---------------- */
+function viewChoose() {
+  return `<header class="hdr"><div class="hdr-in">
+      <img src="${LOGO}" alt="DaBuurma Farms" />
+      <div class="who"><b>${esc(S.user.name)}</b>${S.user.role === "admin" ? "Admin · " : ""}${esc(S.user.phone)}
+        <div><button class="signout" onclick="signOut()">Sign out</button></div></div>
+    </div></header>
+    <div class="shell">
+      <div class="disp" style="font-size:22px;margin-top:24px">What are you checking?</div>
+      <button class="big-start" onclick="setModule('barn')"><div><div class="disp">Barn Checks</div><div class="sub">Click this if you are working at Churchill</div></div><div class="arrow">→</div></button>
+      <button class="big-start" onclick="setModule('circle')"><div><div class="disp">Spreading Checks</div><div class="sub">Click this if you are spreading</div></div><div class="arrow">→</div></button>
+    </div>`;
+}
+
+/* ---------------- header ---------------- */
+function viewHeader() {
+  const isAdmin = S.user.role === "admin", barn = S.module === "barn";
+  const both = canCircle(S.user) && canBarn(S.user);
+  const roleLbl = isAdmin ? "Admin" : barn ? (S.user.barn_role === "manager" ? "Manager" : "Crew") : "Operator";
+  return `<header class="hdr"><div class="hdr-in">
+      <img src="${LOGO}" alt="DaBuurma Farms" />
+      <div class="who"><b>${esc(S.user.name)}</b>${roleLbl} · ${esc(S.user.phone)}
+        <div><button class="signout" onclick="signOut()">Sign out</button></div></div>
+    </div></header>
+    <div class="subhdr"><div class="subhdr-in">
+      <span class="disp">${barn ? "Barn Checks" : "Spreading Checks"}</span>
+      ${both ? `<div class="modsw" role="group" aria-label="Switch checklist"><button class="${barn ? "" : "on"}" onclick="setModule('circle')">Spreading</button><button class="${barn ? "on" : ""}" onclick="setModule('barn')">Barn</button></div>`
+        : `<span class="tag">${barn ? "Cattle barn" : isAdmin ? "Admin console" : "Daily circle check"}</span>`}
+    </div></div>
+    ${isAdmin && !barn ? viewTabs() : ""}`;
+}
+function viewTabs() {
+  const tabs = [["dash", "Dashboard"], ["equipment", "Equipment"], ["operators", "People"], ["checklist", "Checklist"], ["emails", "Emails"]];
+  return `<div class="tabwrap"><div class="tabs">${tabs.map(([k, l]) =>
+    `<button class="${S.adminTab === k ? "on" : ""}" onclick="gotoTab('${k}')">${l}</button>`).join("")}
+    <button style="color:var(--sage-deep);font-weight:800" onclick="startCheck()">+ New check</button></div></div>`;
+}
+function gotoTab(k) { S.adminTab = k; S.expandedSub = null; render(); if (k === "dash") loadSubs(); }
+
+/* ---------------- operator home ---------------- */
+function viewOperatorHome() {
+  return `<div class="shell">
+    ${S.queued.length ? `<div class="queue-pill" style="width:100%">⏳ ${S.queued.length} check${S.queued.length > 1 ? "s" : ""} waiting for signal on this phone. Sends automatically.</div>` : ""}
+    <button class="big-start" onclick="startCheck()">
+      <div><div class="disp">Start<br/>circle check</div><div class="sub">Pick your equipment and work through the list</div></div>
+      <div class="arrow">→</div></button>
+    <div class="card"><label class="lbl">Your recent checks</label><div id="myRecent"><div class="loading" style="padding:14px"><div class="spin"></div></div></div></div>
+  </div>`;
+}
+async function loadMyRecent() {
+  const box = document.getElementById("myRecent"); if (!box) return;
+  let rows = [];
+  try {
+    const { data } = await sb.from("submissions").select("id,eq_names,engine_hours,flagged,created_at")
+      .eq("operator_id", S.user.id).order("created_at", { ascending: false }).limit(10);
+    rows = data ?? [];
+  } catch (_e) { /* offline */ }
+  const queuedHtml = S.queued.map(q => `
+    <div class="list-row"><div class="grow"><div class="nm">${esc(Object.values(q.eq_names).join(" + "))}</div>
+    <div class="dt">${fmtDT(q.created_at)} · ${esc(q.engine_hours)} hrs</div></div>
+    <span class="chip wait">Waiting for signal</span></div>`).join("");
+  const doneHtml = rows.map(s => `
+    <div class="list-row"><div class="grow"><div class="nm">${esc(Object.values(s.eq_names).join(" + "))}</div>
+    <div class="dt">${fmtDT(s.created_at)} · ${esc(s.engine_hours)} hrs</div></div>
+    <span class="chip ${s.flagged ? "flag" : "clear"}">${s.flagged ? "Flagged" : "Clear"}</span></div>`).join("");
+  const el = document.getElementById("myRecent");
+  if (el) el.innerHTML = (queuedHtml + doneHtml) || `<div class="dt" style="padding:6px 0">No checks yet.</div>`;
+}
+function startCheck() { S.draft = { eq: {}, engineHours: "", fluids: {}, ratings: {}, notes: {}, photos: {}, error: "" }; S.screen = "check"; render(); }
+
+/* ---------------- check form ---------------- */
+function draftProgress() {
+  const d = S.draft; let done = 0, total = 0;
+  REF.sections.forEach(sec => {
+    if (sec.type === "levels") sec.items.forEach(it => { if (it.required === false) return; total++; if (d.fluids[it.id]) done++; });
+    if (sec.type === "rating") sec.items.forEach(it => { if (it.required === false) return; total++; if (d.ratings[it.id]) done++; });
+    if (sec.type === "photo") { if (sec.required === false) return; total++; if ((d.photos[sec.id] || []).length) done++; }
+  });
+  return total ? 100 * done / total : 0;
+}
+function computeFlags(d) {
+  const reasons = [];
+  REF.sections.forEach(sec => {
+    if (sec.type === "levels") sec.items.forEach(it => { if (d.fluids[it.id] === "1/4") reasons.push(`${it.label} at 1/4`); });
+    if (sec.type === "rating") sec.items.forEach(it => { if (d.ratings[it.id] === "bad") reasons.push(`${shortLabel(it.label)} marked Bad`); });
+  });
+  return reasons;
+}
+const shortLabel = l => l.length > 40 ? l.slice(0, 38) + "…" : l;
+
+function viewCheck() {
+  const d = S.draft;
+  const flagged = computeFlags(d).length > 0;
+  const pickers = REF.types.map(t => {
+    const units = REF.equipment.filter(e => e.type_id === t.id);
+    return `<div><label class="lbl">${esc(t.label)} ${t.required ? '<span class="req-star">*</span>' : ""}</label>
+      <select class="inp" onchange="S.draft.eq['${t.id}']=this.value;S._keepScroll=true;render()">
+        <option value="">${t.required ? "Select" : "None"}</option>
+        ${units.map(e => `<option value="${e.id}" ${d.eq[t.id] === e.id ? "selected" : ""}>${esc(e.label)} #${esc(e.num)}</option>`).join("")}
+      </select></div>`;
+  }).join("");
+  let body = `<div class="shell">
+    <div class="sticky-top"><div style="display:flex;gap:14px;align-items:center">
+      ${domeSVG(draftProgress(), flagged, window.innerWidth < 430 ? 92 : 120)}
+      <div style="flex:1"><div class="row2">${pickers}
+        <div><label class="lbl">Engine hrs <span class="req-star">*</span></label>
+        <input class="inp" inputmode="decimal" placeholder="e.g. 1042.3" value="${esc(d.engineHours)}" onchange="S.draft.engineHours=this.value"/></div>
+      </div></div></div></div>`;
+
+  REF.sections.forEach(sec => {
+    body += `<div class="sec-hd"><span class="badge">${esc(sec.title)}</span><div class="rule"></div></div>`;
+    if (sec.type === "levels") sec.items.forEach(it => {
+      const v = d.fluids[it.id];
+      body += `<div class="item"><p>${esc(it.label)}${it.required === false ? '<span class="opt-tag">optional</span>' : ""}</p><div class="seg lvl">
+        ${["1/4", "2/4", "3/4", "FULL"].map(L => `<button class="${v === L ? (L === "1/4" ? "on-lvl-low" : "on-lvl") : ""}" onclick="setFluid('${it.id}','${L}')">${L}</button>`).join("")}
+      </div>${v === "1/4" ? `<div class="err" style="margin-top:8px">⚠ 1/4 level flags this check and emails an alert. Top up before running if possible.</div>` : ""}</div>`;
+    });
+    if (sec.type === "rating") sec.items.forEach(it => {
+      const v = d.ratings[it.id];
+      body += `<div class="item"><p>${esc(it.label)}${it.required === false ? '<span class="opt-tag">optional</span>' : ""}</p><div class="seg">
+        <button class="${v === "good" ? "on-good" : ""}" onclick="setRating('${it.id}','good')">Good</button>
+        <button class="${v === "operational" ? "on-oper" : ""}" onclick="setRating('${it.id}','operational')">Operational</button>
+        <button class="${v === "bad" ? "on-bad" : ""}" onclick="setRating('${it.id}','bad')">Bad</button></div>
+      ${v === "bad" ? `<input class="note-inp" placeholder="What is wrong? Required." value="${esc(d.notes[it.id] || "")}" onchange="S.draft.notes['${it.id}']=this.value"/>` : ""}</div>`;
+    });
+    if (sec.type === "photo") {
+      const shots = d.photos[sec.id] || [];
+      body += `<div class="item"><p>${sec.required === false ? '<span class="opt-tag" style="margin-left:0">optional</span>' : 'Required <span class="req-star">*</span>'} · up to ${sec.max_photos} photos</p>
+        <div class="photo-zone">${shots.map((src, i) => `<div class="thumb-wrap"><img class="thumb" src="${src}"/><button class="rm" onclick="rmPhoto('${sec.id}',${i})">✕</button></div>`).join("")}</div>
+        <div class="photo-btns"><label class="btn ghost sm" style="margin:0">📷 Take photo<input type="file" accept="image/*" capture="environment" data-photosec="${sec.id}" style="display:none"/></label></div></div>`;
+    }
+  });
+
+  body += `</div><div class="submit-bar"><div class="in">
+    ${d.error ? `<div class="err" style="margin:0 0 8px">⚠ ${esc(d.error)}</div>` : ""}
+    <button class="btn" ${S.submitBusy ? "disabled" : ""} onclick="submitCheck()">${S.submitBusy ? "Submitting…" : "Submit check"}</button>
+  </div></div>`;
+  return body;
+}
+function setFluid(id, v) { S.draft.fluids[id] = v; S.draft.error = ""; S._keepScroll = true; render(); }
+function setRating(id, v) { S.draft.ratings[id] = v; S.draft.error = ""; S._keepScroll = true; render(); }
+function rmPhoto(secId, i) { S.draft.photos[secId].splice(i, 1); S._keepScroll = true; render(); }
+function bindPhotoInputs() {
+  document.querySelectorAll("input[data-photosec]").forEach(inp => {
+    inp.addEventListener("change", e => {
+      const secId = inp.dataset.photosec;
+      const sec = REF.sections.find(s => s.id === secId);
+      const file = e.target.files[0]; if (!file) return;
+      const img = new Image();
+      const url = URL.createObjectURL(file);
+      img.onload = () => {
+        const MAX = 1280;
+        const scale = Math.min(1, MAX / Math.max(img.width, img.height));
+        const c = document.createElement("canvas");
+        c.width = Math.round(img.width * scale); c.height = Math.round(img.height * scale);
+        c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+        URL.revokeObjectURL(url);
+        const arr = S.draft.photos[secId] = S.draft.photos[secId] || [];
+        if (arr.length < sec.max_photos) arr.push(c.toDataURL("image/jpeg", 0.8));
+        S._keepScroll = true; render();
+      };
+      img.src = url;
+    });
+  });
+}
+
+async function submitCheck() {
+  const d = S.draft;
+  for (const t of REF.types) if (t.required && !d.eq[t.id]) { d.error = `Select a ${t.label.toLowerCase()}.`; return render(); }
+  if (!d.engineHours.trim()) { d.error = "Enter the engine hours."; return render(); }
+  for (const sec of REF.sections) {
+    if (sec.type === "levels") for (const it of sec.items) if (it.required !== false && !d.fluids[it.id]) { d.error = `Set a level for ${it.label}.`; return render(); }
+    if (sec.type === "rating") for (const it of sec.items) if (it.required !== false && !d.ratings[it.id]) { d.error = `Rate every item in ${sec.title}.`; return render(); }
+    if (sec.type === "photo") if (sec.required !== false && !(d.photos[sec.id] || []).length) { d.error = `Photo required: ${sec.title}.`; return render(); }
+  }
+  for (const sec of REF.sections) if (sec.type === "rating")
+    for (const it of sec.items) if (d.ratings[it.id] === "bad" && !(d.notes[it.id] || "").trim()) { d.error = `Add a note for the Bad item: "${shortLabel(it.label)}"`; return render(); }
+
+  S.submitBusy = true; d.error = ""; render();
+
+  const reasons = computeFlags(d);
+  const eq_names = {};
+  REF.types.forEach(t => { if (d.eq[t.id]) eq_names[t.label] = eqName(d.eq[t.id]); });
+  const answers = REF.sections.filter(s => s.type !== "photo").map(sec => ({
+    title: sec.title, type: sec.type,
+    items: sec.items.map(it => ({
+      label: it.label,
+      value: (sec.type === "levels" ? d.fluids[it.id] : d.ratings[it.id]) || "skipped",
+      note: d.notes[it.id] || "",
+    })),
+  }));
+  const photoGroups = REF.sections.filter(s => s.type === "photo").map(sec => ({
+    key: sec.id.slice(0, 8), title: sec.title, dataUrls: d.photos[sec.id] || [],
+  }));
+  const queued = {
+    client_id: uid(), operator_id: S.user.id, operator_name: S.user.name,
+    eq_names, engine_hours: d.engineHours.trim(), answers,
+    flagged: reasons.length > 0, flag_reasons: reasons,
+    created_at: new Date().toISOString(), photoGroups,
+  };
+
+  await IDB.put(queued);                 // save locally first, always
+  await syncQueue();                     // then try to send right now
+  S.queued = await IDB.all().catch(() => []);
+  const sentNow = !S.queued.some(q => q.client_id === queued.client_id);
+
+  S.lastSubmit = { ...queued, sentNow };
+  S.submitBusy = false; S.screen = "success"; render();
+}
+
+/* ---------------- success ---------------- */
+function viewSuccess() {
+  const s = S.lastSubmit;
+  return `<div class="shell"><div class="success">
+    ${domeSVG(100, s.flagged, 170)}
+    <h2 class="disp">Check ${s.sentNow ? "submitted" : "saved"}</h2>
+    <div class="meta">${esc(Object.values(s.eq_names).join(" + "))} · ${esc(s.engine_hours)} hrs</div>
+    <div class="meta">${esc(s.operator_name)} · ${fmtTime(s.created_at)}</div>
+    ${s.flagged ? `<div class="flag-pill">⚠ Flagged: ${esc(s.flag_reasons.join(" · "))}</div>` : ""}
+    ${s.sentNow
+      ? `<div class="note-info" style="max-width:380px">Sent. The report is on its way to the office by email.</div>`
+      : `<div class="queue-pill" style="max-width:380px">⏳ No signal right now. This check is saved on your phone and sends automatically the moment you get signal back. Nothing else to do.</div>`}
+    <button class="btn ghost" style="max-width:300px;margin-top:18px" onclick="startCheck()">Start next check</button>
+    ${S.user.role === "admin"
+      ? `<button class="btn ghost" style="max-width:300px;margin-top:8px" onclick="S.screen='admin';S.adminTab='dash';render();loadSubs()">Back to dashboard</button>`
+      : `<button class="btn ghost" style="max-width:300px;margin-top:8px" onclick="S.screen='operator-home';render();loadMyRecent()">Done</button>`}
+  </div></div>`;
+}
+
+/* ---------------- admin ---------------- */
+function viewAdmin() {
+  if (S.adminTab === "dash") return viewDash();
+  if (S.adminTab === "equipment") return viewEquip();
+  if (S.adminTab === "operators") return viewOps();
+  if (S.adminTab === "checklist") return viewEditor();
+  if (S.adminTab === "emails") return viewEmails();
+}
+
+async function loadSubs() {
+  S.subsLoading = true; if (S.screen === "admin" && S.adminTab === "dash") render();
+  try {
+    let q = sb.from("submissions").select("*").order("created_at", { ascending: false }).limit(300);
+    const f = S.filters;
+    if (f.date) { q = q.gte("created_at", f.date + "T00:00:00").lt("created_at", f.date + "T23:59:59.999"); }
+    const { data } = await q;
+    S.subs = data ?? [];
+  } catch (_e) { S.subs = []; }
+  S.subsLoading = false;
+  if (S.screen === "admin" && S.adminTab === "dash") render();
+}
+
+function viewDash() {
+  const f = S.filters;
+  const list = S.subs.filter(s => {
+    if (f.eq !== "all" && !Object.values(s.eq_names).includes(f.eq)) return false;
+    if (f.status === "flag" && !s.flagged) return false;
+    if (f.status === "clear" && s.flagged) return false;
+    return true;
+  });
+  const todays = S.subs.filter(s => s.created_at.slice(0, 10) === todayKey());
+  const flaggedToday = todays.filter(s => s.flagged).length;
+  return `<div class="shell wide">
+    <div class="stats">
+      <div class="stat"><div class="n">${f.date === todayKey() ? todays.length : "n/a"}</div><div class="t">Checks today</div></div>
+      <div class="stat"><div class="n ${flaggedToday ? "alert" : ""}">${f.date === todayKey() ? flaggedToday : "n/a"}</div><div class="t">Flagged today</div></div>
+      <div class="stat"><div class="n">${REF.equipment.length}</div><div class="t">Equipment</div></div>
+    </div>
+    <div class="filters">
+      <input type="date" class="inp" value="${f.date}" onchange="S.filters.date=this.value;loadSubs()"/>
+      <button class="btn ghost sm" onclick="S.filters.date='';loadSubs()">All dates</button>
+      <select class="inp" onchange="S.filters.eq=this.value;render()">
+        <option value="all">All equipment</option>
+        ${REF.equipment.map(e => { const n = `${e.label} #${e.num}`; return `<option value="${esc(n)}" ${f.eq === n ? "selected" : ""}>${esc(n)}</option>`; }).join("")}
+      </select>
+      <div class="pillseg">${[["all", "All"], ["clear", "Clear"], ["flag", "Flagged"]].map(([k, l]) => `<button class="${f.status === k ? "on" : ""}" onclick="S.filters.status='${k}';render()">${l}</button>`).join("")}</div>
+    </div>
+    ${S.subsLoading ? `<div class="loading"><div class="spin"></div> Loading checks…</div>`
+      : list.length ? list.map(s => subCard(s)).join("") : `<div class="empty">No checks match these filters yet.</div>`}
+  </div>`;
+}
+
+function subCard(s) {
+  const open = S.expandedSub === s.id;
+  let body = "";
+  if (open) {
+    body = `<div class="sub-body">`;
+    for (const sec of s.answers ?? []) {
+      body += `<div class="ans-sec">${esc(sec.title)}</div>`;
+      for (const it of sec.items ?? []) {
+        const v = it.value ?? "n/a";
+        const cls = v === "skipped" ? "skipped" : sec.type === "levels" ? (v === "1/4" ? "lvl-low" : "lvl") : v;
+        body += `<div class="ans"><span>${esc(it.label)}</span><span class="v ${cls}">${v === "operational" ? "Oper." : esc(String(v))}</span></div>`;
+        if (it.note) body += `<div class="ans-note">↳ ${esc(it.note)}</div>`;
+      }
+    }
+    const ph = S.expandedPhotos[s.id];
+    if ((s.photos ?? []).some(g => (g.paths ?? []).length)) {
+      body += ph
+        ? ph.map(g => `<div class="ans-sec">${esc(g.title)}</div><div class="mini-photos">${g.urls.map(u => `<a href="${u}" target="_blank" rel="noopener"><img src="${u}"/></a>`).join("")}</div>`).join("")
+        : `<div class="loading" style="padding:12px"><div class="spin"></div> Loading photos…</div>`;
+    }
+    body += `</div>`;
+  }
+  return `<div class="sub-card">
+    <button class="sub-head" onclick="toggleSub('${s.id}')">
+      <div style="flex:1;min-width:0"><div class="eq">${esc(Object.values(s.eq_names).join(" + "))}</div>
+        <div class="meta"><span class="mono">${esc(s.engine_hours)} hrs</span> · ${esc(s.operator_name)} · ${fmtDT(s.created_at)}</div></div>
+      <span class="chip ${s.flagged ? "flag" : "clear"}">${s.flagged ? "Flagged" : "Clear"}</span>
+      <span style="color:var(--muted)">${open ? "▴" : "▾"}</span>
+    </button>${body}</div>`;
+}
+async function toggleSub(id) {
+  const open = S.expandedSub === id;
+  S.expandedSub = open ? null : id; S._keepScroll = true; render();
+  if (open) return;
+  const s = S.subs.find(x => x.id === id);
+  if (!s || S.expandedPhotos[id]) return;
+  const groups = [];
+  for (const g of s.photos ?? []) {
+    if (!(g.paths ?? []).length) continue;
+    const { data } = await sb.storage.from("photos").createSignedUrls(g.paths, 3600);
+    groups.push({ title: g.title, urls: (data ?? []).map(x => x.signedUrl).filter(Boolean) });
+  }
+  S.expandedPhotos[id] = groups; S._keepScroll = true; render();
+}
+
+/* ---------------- admin: equipment ---------------- */
+function viewEquip() {
+  const rows = tid => REF.equipment.filter(e => e.type_id === tid).map(e => `
+    <div class="list-row"><div class="grow"><div class="nm">${esc(e.label)} <span class="mono">#${esc(e.num)}</span></div></div>
+    <button class="btn sm ghost" onclick="equipToBarn('${e.id}')">Move to Barn Checks</button>
+    <button class="icon-btn del" aria-label="Remove unit" onclick="delEquip('${e.id}')">✕</button></div>`).join("") || `<div class="dt" style="padding:8px 0">None yet.</div>`;
+  return `<div class="shell wide">
+    ${REF.types.map(t => `<div class="card"><label class="lbl">${esc(t.label)}s</label>${rows(t.id)}</div>`).join("")}
+    <div class="card"><label class="lbl">Add equipment</label>
+      <div class="row3">
+        <select class="inp" id="eqType">${REF.types.map(t => `<option value="${t.id}">${esc(t.label)}</option>`).join("")}</select>
+        <input class="inp" id="eqLabel" placeholder="Name, e.g. Fendt 720"/>
+        <input class="inp" id="eqNum" placeholder="Unit #" inputmode="numeric"/>
+      </div>
+      <button class="btn sm" style="margin-top:10px" onclick="addEquip()">+ Add</button>
+      <div class="note-info">Operators only ever pick from these lists.</div>
+    </div>
+    <div class="card"><label class="lbl">Equipment types</label>
+      ${REF.types.map(t => `
+        <div class="list-row"><div class="grow"><div class="nm">${esc(t.label)}</div></div>
+        <label class="chkbox"><input type="checkbox" ${t.required ? "checked" : ""} onchange="setTypeReq('${t.id}',this.checked)"/>Required on every check</label>
+        <button class="icon-btn del" onclick="delType('${t.id}')">✕</button></div>`).join("")}
+      <div class="add-inline">
+        <input class="inp" id="newTypeLabel" placeholder="New type, e.g. Truck"/>
+        <button class="btn sm" onclick="addType()">+ Add type</button>
+      </div>
+      <div class="note-info">A new type shows up as its own dropdown on every check. Required means a check cannot be submitted without picking one. Optional types show None as a choice.</div>
+    </div>
+  </div>`;
+}
+async function refreshAdmin() { await loadRef(); render(); }
+async function equipToBarn(id) {
+  const e = eqById(id); if (!e) return;
+  const name = `${e.label} #${e.num}`;
+  if (!(await uiConfirm(`Move ${name} to Barn Checks? It leaves the Spreading Checks dropdown and becomes a weekly machine check. Past circle checks stay.`))) return;
+  const { error } = await sb.from("barn_machines").insert({ name, sort: 99 });
+  if (error) return uiAlert(error.message);
+  const r = await sb.from("equipment").update({ active: false }).eq("id", id);
+  if (r.error) return uiAlert(r.error.message);
+  B.loaded = false;
+  uiAlert("Moved. Open Barn Checks, Set up, Machines to give it check items. You can copy the items from another machine there.");
+  refreshAdmin();
+}
+async function addEquip() {
+  const type_id = document.getElementById("eqType").value;
+  const t = REF.types.find(x => x.id === type_id);
+  const label = document.getElementById("eqLabel").value.trim() || t.label;
+  const num = document.getElementById("eqNum").value.trim();
+  if (!num) return;
+  const { error } = await sb.from("equipment").insert({ type_id, label, num });
+  if (error) return uiAlert(error.message);
+  refreshAdmin();
+}
+async function delEquip(id) {
+  if (!(await uiConfirm("Remove this unit?"))) return;
+  const { error } = await sb.from("equipment").update({ active: false }).eq("id", id);
+  if (error) return uiAlert(error.message);
+  refreshAdmin();
+}
+async function setTypeReq(id, req) {
+  const { error } = await sb.from("eq_types").update({ required: req }).eq("id", id);
+  if (error) return uiAlert(error.message);
+  refreshAdmin();
+}
+async function addType() {
+  const v = document.getElementById("newTypeLabel").value.trim(); if (!v) return;
+  const maxSort = Math.max(0, ...REF.types.map(t => t.sort)) + 1;
+  const { error } = await sb.from("eq_types").insert({ label: v, required: false, sort: maxSort });
+  if (error) return uiAlert(error.message);
+  refreshAdmin();
+}
+async function delType(id) {
+  const t = REF.types.find(x => x.id === id);
+  if (REF.equipment.some(e => e.type_id === id)) return uiAlert("Remove or reassign the " + t.label + " units first.");
+  if (!(await uiConfirm("Remove the " + t.label + " type?"))) return;
+  const { error } = await sb.from("eq_types").delete().eq("id", id);
+  if (error) return uiAlert(error.message);
+  refreshAdmin();
+}
+
+/* ---------------- admin: people ---------------- */
+let TEAM = [];
+function viewOps() { return `<div class="shell wide">${viewOpsInner()}</div>`; }
+function viewOpsInner() {
+  loadTeam();
+  return `
+    <div class="card"><label class="lbl">Team and access</label><div id="teamList"><div class="loading" style="padding:14px"><div class="spin"></div></div></div></div>
+    <div class="card"><label class="lbl">Add a person</label>
+      <div class="row3">
+        <input class="inp" id="opName" placeholder="Full name"/>
+        <input class="inp" id="opPhone" placeholder="Phone, e.g. 519 555 0123" inputmode="tel"/>
+        <select class="inp" id="opRole"><option value="operator">Operator</option><option value="admin">Admin</option></select>
+      </div>
+      <button class="btn sm" style="margin-top:10px" id="addOpBtn" onclick="addOp()">+ Add person</button>
+      <div class="note-info">They log in with this phone number and a texted code. New people start with Spreading Checks only. Tap <b>Spreading Checks</b> or <b>Barn Checks</b> beside a name to switch each one on or off. A <b>Barn manager</b> can also edit machines, barn tasks and processes. Admins can use everything. Tap the role tag to switch between operator and admin. Removing a person keeps their past checks.</div>
+    </div>`;
+}
+async function loadTeam() {
+  try { const { data } = await sb.from("profiles").select("*").order("name"); TEAM = data ?? []; } catch (_e) { TEAM = []; }
+  const el = document.getElementById("teamList"); if (!el) return;
+  el.innerHTML = TEAM.map(o => `
+    <div class="list-row"><div class="grow"><div class="nm">${esc(o.name)}</div><div class="dt mono">${esc(o.phone)}</div></div>
+    <button class="role-tag ${o.role === "admin" ? "admin" : ""}" onclick="toggleRole('${o.id}','${o.role === "admin" ? "admin" : "operator"}')">${o.role === "admin" ? "admin" : "operator"}</button>
+    <button class="icon-btn del" aria-label="Remove person" onclick="delOp('${o.id}')">✕</button>
+    <div class="acc">${o.role === "admin" ? `<span class="dt">Can use Barn Checks and Spreading Checks</span>` : `
+      <button class="tog ${o.circle_access !== false ? "on" : ""}" aria-pressed="${o.circle_access !== false}" onclick="setAccess('${o.id}','circle')">Spreading Checks</button>
+      <button class="tog ${o.barn_access ? "on" : ""}" aria-pressed="${!!o.barn_access}" onclick="setAccess('${o.id}','barn')">Barn Checks</button>
+      ${o.barn_access ? `<button class="tog ${o.barn_role === "manager" ? "on" : ""}" aria-pressed="${o.barn_role === "manager"}" onclick="setAccess('${o.id}','mgr')">Barn manager</button>` : ""}`}</div></div>`).join("") || `<div class="dt">Nobody yet.</div>`;
+}
+async function setAccess(id, what) {
+  const o = TEAM.find(x => x.id === id); if (!o) return;
+  let circle = o.circle_access !== false, barn = !!o.barn_access, role = o.barn_role === "manager" ? "manager" : "crew";
+  if (what === "circle") circle = !circle; else if (what === "barn") barn = !barn; else role = role === "manager" ? "crew" : "manager";
+  const { error } = await sb.rpc("barn_set_access", { p_id: id, p_circle: circle, p_barn: barn, p_barn_role: role });
+  if (error) return uiAlert(error.message);
+  loadTeam();
+}
+async function addOp() {
+  const name = document.getElementById("opName").value.trim();
+  const phone = document.getElementById("opPhone").value.trim();
+  const role = document.getElementById("opRole").value;
+  if (!name || !phone) return;
+  const btn = document.getElementById("addOpBtn"); btn.disabled = true; btn.textContent = "Adding…";
+  const { data, error } = await sb.functions.invoke("admin-users", { body: { action: "add", name, phone, role } });
+  btn.disabled = false; btn.textContent = "+ Add person";
+  if (error || data?.error) return uiAlert(data?.error || error.message);
+  document.getElementById("opName").value = ""; document.getElementById("opPhone").value = "";
+  loadTeam();
+}
+async function toggleRole(id, cur) {
+  const role = cur === "admin" ? "operator" : "admin";
+  const { data, error } = await sb.functions.invoke("admin-users", { body: { action: "role", id, role } });
+  if (error || data?.error) return uiAlert(data?.error || error.message);
+  loadTeam();
+}
+async function delOp(id) {
+  const name = (TEAM.find(x => x.id === id) || {}).name || "this person";
+  if (!(await uiConfirm("Remove " + name + "? They will no longer be able to log in. Their past checks stay."))) return;
+  const { data, error } = await sb.functions.invoke("admin-users", { body: { action: "remove", id } });
+  if (error || data?.error) return uiAlert(data?.error || error.message);
+  loadTeam();
+}
+
+/* ---------------- admin: checklist editor ---------------- */
+function viewEditor() {
+  const typeName = { levels: "Fluid levels", rating: "Good / Oper / Bad", photo: "Photo step" };
+  return `<div class="shell wide">
+    <div class="note-info" style="margin-top:12px">Edits here change the form for every operator immediately. Old submissions keep the questions they were answered against. Operators offline pick up changes next time they open the app with signal.</div>
+    ${REF.sections.map((sec, si) => `
+      <div class="ed-sec">
+        <div class="ed-sec-hd">
+          <input value="${esc(sec.title)}" onchange="edSecTitle('${sec.id}',this.value)"/>
+          <span class="type-tag">${typeName[sec.type]}</span>
+          <button class="icon-btn mv" onclick="moveSec(${si},-1)">▲</button>
+          <button class="icon-btn mv" onclick="moveSec(${si},1)">▼</button>
+          <button class="icon-btn del" aria-label="Delete section" onclick="delSec('${sec.id}')">✕</button>
+        </div>
+        ${sec.type === "photo" ? `
+          <div class="dt" style="margin-top:6px;display:flex;align-items:center;gap:12px;flex-wrap:wrap">Photo upload · max <input style="width:44px;border:1px solid var(--line);border-radius:5px;padding:2px 4px;text-align:center" value="${sec.max_photos}" inputmode="numeric" onchange="edSecMax('${sec.id}',this.value)"/> files
+          <label class="chkbox"><input type="checkbox" ${sec.required !== false ? "checked" : ""} onchange="edSecReq('${sec.id}',this.checked)"/>Required</label></div>`
+        : `
+          ${sec.items.map((it, ii) => `
+            <div class="ed-item">
+              <input value="${esc(it.label)}" onchange="edItemLabel('${it.id}',this.value)"/>
+              <label class="chkbox" title="Must be answered before submitting"><input type="checkbox" ${it.required !== false ? "checked" : ""} onchange="edItemReq('${it.id}',this.checked)"/>Req</label>
+              <button class="icon-btn mv" onclick="moveItem(${si},${ii},-1)">▲</button>
+              <button class="icon-btn mv" onclick="moveItem(${si},${ii},1)">▼</button>
+              <button class="icon-btn del" onclick="delItem('${it.id}')">✕</button>
+            </div>`).join("")}
+          <div class="add-inline">
+            <input class="inp" id="newItem-${sec.id}" placeholder="New item…"/>
+            <button class="btn sm" onclick="addItem('${sec.id}')">+ Add</button>
+          </div>`}
+      </div>`).join("")}
+    <div class="card"><label class="lbl">Add a section</label>
+      <div class="row2">
+        <input class="inp" id="newSecTitle" placeholder="Section title"/>
+        <select class="inp" id="newSecType">
+          <option value="rating">Good / Operational / Bad items</option>
+          <option value="levels">Fluid levels (1/4 to FULL)</option>
+          <option value="photo">Photo step</option>
+        </select>
+      </div>
+      <button class="btn sm" style="margin-top:10px" onclick="addSec()">+ Add section</button>
+    </div>
+  </div>`;
+}
+async function edSecTitle(id, v) { if (!v.trim()) return; await sb.from("checklist_sections").update({ title: v.trim() }).eq("id", id); loadRef(); }
+async function edSecMax(id, v) { const n = parseInt(v) || 1; await sb.from("checklist_sections").update({ max_photos: n }).eq("id", id); loadRef(); }
+async function edSecReq(id, req) { const { error } = await sb.from("checklist_sections").update({ required: req }).eq("id", id); if (error) return uiAlert(error.message); refreshAdmin(); }
+async function edItemReq(id, req) { const { error } = await sb.from("checklist_items").update({ required: req }).eq("id", id); if (error) return uiAlert(error.message); refreshAdmin(); }
+async function edItemLabel(id, v) { if (!v.trim()) return; await sb.from("checklist_items").update({ label: v.trim() }).eq("id", id); loadRef(); }
+async function moveSec(i, d) {
+  const j = i + d; if (j < 0 || j >= REF.sections.length) return;
+  const a = REF.sections[i], b = REF.sections[j];
+  await Promise.all([
+    sb.from("checklist_sections").update({ sort: b.sort }).eq("id", a.id),
+    sb.from("checklist_sections").update({ sort: a.sort }).eq("id", b.id),
+  ]);
+  await refreshAdmin();
+}
+async function delSec(id) {
+  const title = (REF.sections.find(x => x.id === id) || {}).title || "";
+  if (!(await uiConfirm(`Delete the whole "${title}" section?`))) return;
+  const { error } = await sb.from("checklist_sections").delete().eq("id", id);
+  if (error) return uiAlert(error.message);
+  refreshAdmin();
+}
+async function moveItem(si, ii, d) {
+  const items = REF.sections[si].items; const j = ii + d; if (j < 0 || j >= items.length) return;
+  const a = items[ii], b = items[j];
+  await Promise.all([
+    sb.from("checklist_items").update({ sort: b.sort }).eq("id", a.id),
+    sb.from("checklist_items").update({ sort: a.sort }).eq("id", b.id),
+  ]);
+  await refreshAdmin();
+}
+async function delItem(id) {
+  const { error } = await sb.from("checklist_items").delete().eq("id", id);
+  if (error) return uiAlert(error.message);
+  refreshAdmin();
+}
+async function addItem(secId) {
+  const inp = document.getElementById("newItem-" + secId); const v = inp.value.trim(); if (!v) return;
+  const sec = REF.sections.find(s => s.id === secId);
+  const sort = Math.max(-1, ...sec.items.map(i => i.sort)) + 1;
+  const { error } = await sb.from("checklist_items").insert({ section_id: secId, label: v, sort });
+  if (error) return uiAlert(error.message);
+  refreshAdmin();
+}
+async function addSec() {
+  const t = document.getElementById("newSecTitle").value.trim();
+  const ty = document.getElementById("newSecType").value;
+  if (!t) return;
+  const sort = Math.max(-1, ...REF.sections.map(s => s.sort)) + 1;
+  const { error } = await sb.from("checklist_sections").insert({ title: t, type: ty, sort, max_photos: 3 });
+  if (error) return uiAlert(error.message);
+  refreshAdmin();
+}
+
+/* ---------------- admin: emails ---------------- */
+let RCPT = [];
+function viewEmails() {
+  loadRcpt();
+  return `<div class="shell wide">
+    <div class="card"><label class="lbl">Email recipients</label>
+      <div id="rcptList"><div class="loading" style="padding:14px"><div class="spin"></div></div></div>
+      <div class="add-inline">
+        <input class="inp" id="newEmail" placeholder="name@groupsolum.com" inputmode="email"/>
+        <button class="btn sm" onclick="addRcpt()">+ Add</button>
+      </div>
+      <div class="note-info"><b>Flag alerts</b>: email whenever a check comes in with anything Bad or a fluid at 1/4.<br/><b>Every check (PDF)</b>: a PDF of each full submission with all answers and photos. If someone has both, flagged checks arrive once with a FLAGGED subject line.</div>
+    </div>
+  </div>`;
+}
+async function loadRcpt() {
+  try { const { data } = await sb.from("recipients").select("*").order("email"); RCPT = data ?? []; } catch (_e) { RCPT = []; }
+  const el = document.getElementById("rcptList"); if (!el) return;
+  el.innerHTML = RCPT.map(r => `
+    <div class="list-row"><div class="grow"><div class="nm" style="font-size:13.5px">${esc(r.email)}</div></div>
+    <label class="chkbox"><input type="checkbox" ${r.flags ? "checked" : ""} onchange="updRcpt('${r.id}','flags',this.checked)"/>Flag alerts</label>
+    <label class="chkbox"><input type="checkbox" ${r.all_pdf ? "checked" : ""} onchange="updRcpt('${r.id}','all_pdf',this.checked)"/>Every check (PDF)</label>
+    <button class="icon-btn del" onclick="delRcpt('${r.id}')">✕</button></div>`).join("") || `<div class="dt" style="padding:6px 0">No recipients yet. Nobody is getting emails.</div>`;
+}
+async function addRcpt() {
+  const v = document.getElementById("newEmail").value.trim();
+  if (!v || !v.includes("@")) return;
+  const { error } = await sb.from("recipients").insert({ email: v, flags: true, all_pdf: false });
+  if (error) return uiAlert(error.message);
+  document.getElementById("newEmail").value = ""; loadRcpt();
+}
+async function updRcpt(id, field, val) {
+  const { error } = await sb.from("recipients").update({ [field]: val }).eq("id", id);
+  if (error) return uiAlert(error.message);
+  loadRcpt();
+}
+async function delRcpt(id) {
+  const { error } = await sb.from("recipients").delete().eq("id", id);
+  if (error) return uiAlert(error.message);
+  loadRcpt();
+}
+
+/* ---------------- terms + privacy ---------------- */
+function viewPolicy() {
+  return `<div class="modal-bg" onclick="if(event.target===this){S.showPolicy=false;render()}">
+    <div class="sheet">
+      <button class="sheet-close" onclick="S.showPolicy=false;render()">Close ✕</button>
+      <div class="sheet-hd"><img src="${LOGO}" alt="DaBuurma Farms"/>
+        <div class="r"><div class="t">Terms and Privacy</div><div class="d">Barn Checks and Spreading Checks</div></div></div>
+      <div style="margin-top:14px">
+        <p><b>What this app is.</b> This is an internal tool used by DaBuurma Farms (managed by Group Solum) for equipment circle checks, barn task lists and written processes. It is for authorized team members only.</p>
+        <p style="margin-top:10px"><b>What we collect.</b> Your name and mobile phone number, added by an administrator so you can log in. Each inspection you submit, including your answers, notes, engine hours, photos you take, and the date and time of submission. Each barn task you tick or untick, each note, and each defect you mark fixed, with your name and the time.</p>
+        <p style="margin-top:10px"><b>How your phone number is used.</b> Only to text you a one time login code when you sign in on a new device, and to identify your submissions. We do not use it for marketing and we do not share it with anyone outside the company and the services below.</p>
+        <p style="margin-top:10px"><b>Where the data lives.</b> Inspection records and photos are stored with Supabase. Login codes are delivered through Twilio. Report emails are sent through Brevo. Each provider processes only what it needs to do its job.</p>
+        <p style="margin-top:10px"><b>Who sees your submissions.</b> Company administrators and the email recipients they designate. Inspection records may be kept for maintenance and compliance purposes.</p>
+        <p style="margin-top:10px"><b>Message rates.</b> Standard message and data rates from your carrier may apply to login code texts.</p>
+        <p style="margin-top:10px"><b>Questions or removal.</b> Contact your administrator to update your information or remove your account.</p>
+      </div>
+    </div></div>`;
+}
+
+/* ---------------- kick off ---------------- */
+document.addEventListener("DOMContentLoaded", async () => {
+  // unsubscribe link from a Barn Checks email: works without logging in
+  const unsub = new URLSearchParams(location.search).get("unsub");
+  if (unsub) {
+    let email = null;
+    if (/^[0-9a-f-]{36}$/i.test(unsub)) { try { email = (await sb.rpc("barn_unsubscribe", { p_token: unsub })).data; } catch (_e) { /* ignore */ } }
+    app.innerHTML = `<div class="login"><img src="${LOGO}" alt="DaBuurma Farms"/><h1>${email ? "You are unsubscribed" : "Link not recognised"}</h1><div class="${email ? "note-info" : "err"}" style="max-width:360px">${email ? esc(email) + " will not get Barn Checks emails any more. An admin can add you back if you ask." : "This unsubscribe link is not valid any more. Ask the farm admin to take you off the list."}</div></div>`;
+    return;
+  }
+  if (CONFIG.SUPABASE_URL.startsWith("PASTE")) {
+    app.innerHTML = `<div class="login"><h1 style="">Setup needed</h1><div class="err" style="max-width:380px">The CONFIG block at the top of index.html still has placeholder values. Paste in the Supabase URL and anon key, then reupload.</div></div>`;
+    return;
+  }
+  boot();
+  // keep the operator recent list fresh after render
+  const obs = new MutationObserver(() => { if (document.getElementById("myRecent") && !document.getElementById("myRecent").dataset.loaded) { document.getElementById("myRecent").dataset.loaded = "1"; loadMyRecent(); } });
+  obs.observe(app, { childList: true, subtree: true });
+});
+</script>
+<script src="./barn.js"></script>
+</body>
+</html>
