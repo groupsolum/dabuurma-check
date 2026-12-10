@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
-<!--CSP--><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://vvuzwbfzqudxelylocfe.supabase.co; connect-src 'self' https://vvuzwbfzqudxelylocfe.supabase.co https://cdn.jsdelivr.net https://fonts.googleapis.com https://fonts.gstatic.com; object-src 'none'; base-uri 'self'; form-action 'none'" /><!--/CSP-->
+<!--CSP--><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://vvuzwbfzqudxelylocfe.supabase.co; connect-src 'self' data: blob: https://vvuzwbfzqudxelylocfe.supabase.co https://cdn.jsdelivr.net https://fonts.googleapis.com https://fonts.gstatic.com; object-src 'none'; base-uri 'self'; form-action 'none'" /><!--/CSP-->
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <title>DaBuurma Farms · Barn Checks and Spreading Checks</title>
 <meta name="theme-color" content="#334B35" />
@@ -405,6 +405,13 @@ window.addEventListener("offline", updateOnlineUI);
 setInterval(() => { if (navigator.onLine) syncQueue(); }, 60000);
 
 /* ---------------- offline sync ---------------- */
+function dataUrlToBlob(u) {
+  const [head, b64] = String(u).split(",");
+  const mime = (head.match(/data:([^;]+)/) || [])[1] || "image/jpeg";
+  const bin = atob(b64 || ""); const arr = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+  return new Blob([arr], { type: mime });
+}
 async function syncQueue() {
   if (S.syncing || !navigator.onLine) return;
   const items = await IDB.all().catch(() => []);
@@ -416,7 +423,7 @@ async function syncQueue() {
       for (const grp of q.photoGroups) {
         const paths = [];
         for (let i = 0; i < grp.dataUrls.length; i++) {
-          const blob = await (await fetch(grp.dataUrls[i])).blob();
+          const blob = dataUrlToBlob(grp.dataUrls[i]);
           const path = `subs/${q.client_id}/${grp.key}-${i}.jpg`;
           const { error } = await sb.storage.from("photos").upload(path, blob, { upsert: true, contentType: "image/jpeg" });
           if (error) throw error;
@@ -432,7 +439,8 @@ async function syncQueue() {
       const { error: insErr } = await sb.from("submissions").insert(row);
       if (insErr && insErr.code !== "23505") throw insErr;   // 23505 = already synced
       await IDB.del(q.client_id);
-    } catch (_e) { /* stay queued, retry later */ }
+      S.syncError = "";
+    } catch (e) { S.syncError = (e && (e.message || e.error_description)) || String(e); console.error("Could not send a check:", e); /* stays queued, retried later */ }
   }
   S.queued = await IDB.all().catch(() => []);
   S.syncing = false;
@@ -784,7 +792,9 @@ function viewSuccess() {
     ${s.flagged ? `<div class="flag-pill">⚠ Flagged: ${esc(s.flag_reasons.join(" · "))}</div>` : ""}
     ${s.sentNow
       ? `<div class="note-info" style="max-width:380px">Sent. The report is on its way to the office by email.</div>`
-      : `<div class="queue-pill" style="max-width:380px">⏳ No signal right now. This check is saved on your phone and sends automatically the moment you get signal back. Nothing else to do.</div>`}
+      : navigator.onLine && S.syncError
+        ? `<div class="queue-pill" style="max-width:380px">⏳ This check is saved on your phone, but sending did not go through: ${esc(S.syncError)}. It will try again by itself. If you keep seeing this, tell your admin.</div>`
+        : `<div class="queue-pill" style="max-width:380px">⏳ No signal right now. This check is saved on your phone and sends automatically the moment you get signal back. Nothing else to do.</div>`}
     <button class="btn ghost" style="max-width:300px;margin-top:18px" onclick="startCheck()">Start next check</button>
     ${S.user.role === "admin"
       ? `<button class="btn ghost" style="max-width:300px;margin-top:8px" onclick="S.screen='admin';S.adminTab='dash';render();loadSubs()">Back to dashboard</button>`

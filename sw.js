@@ -1,7 +1,7 @@
 // DaBuurma Farms Barn Checks and Spreading Checks: service worker
 // Caches the app shell so the app opens with no signal.
 // Bump the version any time you change index.html or barn.js so phones pick up the update.
-const CACHE = "cc-v6";
+const CACHE = "cc-v7";
 const SHELL = [
   "./",
   "./index.html",
@@ -35,7 +35,7 @@ self.addEventListener("fetch", (e) => {
   // the app page itself: network first so updates land, cache fallback offline
   if (req.mode === "navigate") {
     e.respondWith(
-      fetch(req).then((r) => { const copy = r.clone(); caches.open(CACHE).then((c) => c.put("./index.html", copy)); return r; })
+      fetch("./index.html", { cache: "no-store" }).then((r) => { const copy = r.clone(); caches.open(CACHE).then((c) => c.put("./index.html", copy)); return r; })
         .catch(() => caches.match("./index.html"))
     );
     return;
@@ -44,7 +44,7 @@ self.addEventListener("fetch", (e) => {
   // the Barn Checks script: network first as well, so an update never mixes old and new code
   if (url.origin === location.origin && url.pathname.endsWith("/barn.js")) {
     e.respondWith(
-      fetch(req).then((r) => { const copy = r.clone(); caches.open(CACHE).then((c) => c.put("./barn.js", copy)); return r; })
+      fetch("./barn.js", { cache: "no-store" }).then((r) => { const copy = r.clone(); caches.open(CACHE).then((c) => c.put("./barn.js", copy)); return r; })
         .catch(() => caches.match("./barn.js"))
     );
     return;
