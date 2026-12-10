@@ -232,6 +232,10 @@ input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid #
 .demo-box b{font-size:15px}
 .demo-box button{display:block;width:100%;text-align:left;background:#fff;border:1px solid #111;border-radius:8px;padding:9px 10px;margin-top:8px;font-weight:600;min-height:44px}
 .demo-code{font-size:32px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:.2em;text-align:center;margin:6px 0}
+.big-start.alt{background:#fff;color:#111;border:2px solid var(--sage-deep)}
+.big-start.alt .sub{color:var(--muted)}
+.big-start.alt .arrow{color:var(--sage-deep)}
+.modsw button{padding:7px 10px}
 @media (max-width:430px){
   .row2.keep{grid-template-columns:1fr 1fr}
   .tabs{padding:8px 8px 0}
@@ -330,7 +334,8 @@ const canBarn = u => !!u && (u.role === "admin" || u.barn_access === true);
 const isBarnMgr = u => !!u && (u.role === "admin" || (u.barn_access === true && u.barn_role === "manager"));
 function setModule(m) {
   S.module = m; S.draft = null;
-  if (m === "barn") { S.screen = "barn"; render(); barnEnter(); }
+  if (m === "hub") { S.screen = "hub"; render(); barnLoad().then(() => { if (S.screen === "hub") { S._keepScroll = true; render(); } }); }
+  else if (m === "barn") { S.screen = "barn"; render(); barnEnter(); }
   else { S.screen = S.user.role === "admin" ? "admin" : "operator-home"; render(); if (S.user.role === "admin") loadSubs(); }
 }
 
@@ -469,6 +474,7 @@ function render() {
     else if (S.screen === "success") html += viewSuccess();
     else if (S.screen === "admin") html += viewAdmin();
     else if (S.screen === "barn") html += viewBarn();
+    else if (S.screen === "hub") html += viewHub();
   }
   if (S.showPolicy) html += viewPolicy();
   app.innerHTML = html;
@@ -550,12 +556,13 @@ function viewChoose() {
       <div class="disp" style="font-size:22px;margin-top:24px">What are you checking?</div>
       <button class="big-start" onclick="setModule('barn')"><div><div class="disp">Barn Checks</div><div class="sub">Click this if you are working at Churchill</div></div><div class="arrow">→</div></button>
       <button class="big-start" onclick="setModule('circle')"><div><div class="disp">Spreading Checks</div><div class="sub">Click this if you are spreading</div></div><div class="arrow">→</div></button>
+      ${S.user.role === "admin" ? `<button class="big-start alt" onclick="setModule('hub')"><div><div class="disp">Admin</div><div class="sub">People, access and email lists</div></div><div class="arrow">→</div></button>` : ""}
     </div>`;
 }
 
 /* ---------------- header ---------------- */
 function viewHeader() {
-  const isAdmin = S.user.role === "admin", barn = S.module === "barn";
+  const isAdmin = S.user.role === "admin", barn = S.module === "barn", hub = S.module === "hub";
   const both = canCircle(S.user) && canBarn(S.user);
   const roleLbl = isAdmin ? "Admin" : barn ? (S.user.barn_role === "manager" ? "Manager" : "Crew") : "Operator";
   return `<header class="hdr"><div class="hdr-in">
@@ -564,11 +571,22 @@ function viewHeader() {
         <div><button class="signout" onclick="signOut()">Sign out</button></div></div>
     </div></header>
     <div class="subhdr"><div class="subhdr-in">
-      <span class="disp">${barn ? "Barn Checks" : "Spreading Checks"}</span>
-      ${both ? `<div class="modsw" role="group" aria-label="Switch checklist"><button class="${barn ? "" : "on"}" onclick="setModule('circle')">Spreading</button><button class="${barn ? "on" : ""}" onclick="setModule('barn')">Barn</button></div>`
+      <span class="disp">${hub ? "Admin" : barn ? "Barn Checks" : "Spreading Checks"}</span>
+      ${both ? `<div class="modsw" role="group" aria-label="Switch area"><button class="${barn || hub ? "" : "on"}" onclick="setModule('circle')">Spreading</button><button class="${barn ? "on" : ""}" onclick="setModule('barn')">Barn</button>${isAdmin ? `<button class="${hub ? "on" : ""}" onclick="setModule('hub')">Admin</button>` : ""}</div>`
         : `<span class="tag">${barn ? "Cattle barn" : isAdmin ? "Admin console" : "Daily circle check"}</span>`}
     </div></div>
-    ${isAdmin && !barn ? viewTabs() : ""}`;
+    ${isAdmin && !barn && !hub ? viewTabs() : ""}`;
+}
+
+/* ---------------- admin area: people and both email lists in one place ---------------- */
+function viewHub() {
+  const tabs = [["people", "People"], ["semail", "Spreading emails"], ["bemail", "Barn emails"]];
+  const t = S.hubTab || "people";
+  let html = `<div class="tabwrap"><div class="tabs">${tabs.map(([k, l]) => `<button class="${t === k ? "on" : ""}" onclick="S.hubTab='${k}';render()">${l}</button>`).join("")}</div></div>`;
+  if (t === "people") html += viewOps();
+  else if (t === "semail") html += viewEmails();
+  else html += `<div class="shell wide">${B.ref ? viewBarnEmails() : `<div class="loading"><div class="spin"></div></div>`}</div>`;
+  return html;
 }
 function viewTabs() {
   const tabs = [["dash", "Dashboard"], ["equipment", "Equipment"], ["operators", "People"], ["checklist", "Checklist"], ["emails", "Emails"]];
@@ -956,10 +974,12 @@ function viewOpsInner() {
       <div class="row3">
         <input class="inp" id="opName" placeholder="Full name"/>
         <input class="inp" id="opPhone" placeholder="Phone, e.g. 519 555 0123" inputmode="tel"/>
-        <select class="inp" id="opRole"><option value="operator">Operator</option><option value="admin">Admin</option></select>
+        <select class="inp" id="opRole" aria-label="Role" onchange="const a=document.getElementById('opAccess');a.disabled=this.value==='admin';if(a.disabled)a.value='both'"><option value="operator">Operator</option><option value="admin">Admin</option></select>
       </div>
+      <label class="lbl" style="margin-top:10px">Gets access to</label>
+      <select class="inp" id="opAccess"><option value="both">Barn Checks and Spreading Checks</option><option value="barn">Barn Checks only</option><option value="circle">Spreading Checks only</option></select>
       <button class="btn sm" style="margin-top:10px" id="addOpBtn" onclick="addOp()">+ Add person</button>
-      <div class="note-info">They log in with this phone number and a texted code. New people start with Spreading Checks only. Tap <b>Spreading Checks</b> or <b>Barn Checks</b> beside a name to switch each one on or off. A <b>Barn manager</b> can also edit machines, barn tasks and processes. Admins can use everything. Tap the role tag to switch between operator and admin. Removing a person keeps their past checks.</div>
+      <div class="note-info">They log in with this phone number and a texted code. Choose what they get access to when you add them. An admin always gets both, plus this Admin area. To change it later, tap <b>Spreading Checks</b> or <b>Barn Checks</b> beside their name. A <b>Barn manager</b> can also edit machines, barn tasks and processes. Tap the role tag to switch between operator and admin. Removing a person keeps their past checks.</div>
     </div>`;
 }
 async function loadTeam() {
@@ -986,11 +1006,16 @@ async function addOp() {
   const name = document.getElementById("opName").value.trim();
   const phone = document.getElementById("opPhone").value.trim();
   const role = document.getElementById("opRole").value;
+  const access = role === "admin" ? "both" : document.getElementById("opAccess").value;
   if (!name || !phone) return;
   const btn = document.getElementById("addOpBtn"); btn.disabled = true; btn.textContent = "Adding…";
   const { data, error } = await sb.functions.invoke("admin-users", { body: { action: "add", name, phone, role } });
   btn.disabled = false; btn.textContent = "+ Add person";
   if (error || data?.error) return uiAlert(data?.error || error.message);
+  if (role !== "admin" && data?.id) {
+    const r = await sb.rpc("barn_set_access", { p_id: data.id, p_circle: access !== "barn", p_barn: access !== "circle", p_barn_role: "crew" });
+    if (r.error) uiAlert("The person was added, but their access could not be set: " + r.error.message + " Set it with the buttons beside their name.");
+  }
   document.getElementById("opName").value = ""; document.getElementById("opPhone").value = "";
   loadTeam();
 }

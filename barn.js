@@ -561,14 +561,14 @@ function viewBarnEmails() {
       <button class="icon-btn del" aria-label="Remove" onclick="delBarnRcpt('${r.id}')">✕</button></div>`).join("") || `<div class="dt" style="padding:6px 0">Nobody yet. No Barn Checks emails are going out.</div>`}
     <div class="row2" style="margin-top:10px"><input class="inp" id="brName" placeholder="Name"/><input class="inp" id="brEmail" placeholder="name@example.com" inputmode="email"/></div>
     <button class="btn sm" style="margin-top:10px" onclick="addBarnRcpt()">+ Add</button>
-    <div class="note-info"><b>Weekly</b> goes out ${DAY_NAMES[B.ref.settings.weekly_dow ?? 1]} at ${hourLabel(B.ref.settings.weekly_hour ?? 18)}. <b>Monthly</b> goes out on day ${B.ref.settings.monthly_day ?? 1} at ${hourLabel(B.ref.settings.monthly_hour ?? 7)}. <b>Defect alerts</b> go out right away when a check has a Fail or a Low. Change the times under Settings. Spreading Checks emails are set on the Spreading Checks side.</div></div>
+    <div class="note-info"><b>Weekly</b> goes out ${DAY_NAMES[B.ref.settings.weekly_dow ?? 1]} at ${hourLabel(B.ref.settings.weekly_hour ?? 18)}. <b>Monthly</b> goes out on day ${B.ref.settings.monthly_day ?? 1} at ${hourLabel(B.ref.settings.monthly_hour ?? 7)}. <b>Defect alerts</b> go out right away when a check has a Fail or a Low. Change the times in Barn Checks, Set up, Settings. Spreading emails have their own list.</div></div>
   <div class="card"><label class="lbl">Send now</label>
     <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm" onclick="sendBarnReport('weekly')">Send weekly report now</button><button class="btn sm" onclick="sendBarnReport('monthly')">Send monthly report now</button></div>
     <div class="add-inline"><input class="inp" id="testTo" placeholder="Send a test only to this email" inputmode="email"/><button class="btn sm ghost" style="white-space:nowrap" onclick="sendBarnReport('weekly',true)">Send test</button></div>
     <div id="sendMsg"></div></div>`;
 }
 const hourLabel = h => `${((h + 11) % 12) + 1}:00 ${h < 12 ? "AM" : "PM"}`;
-async function loadBarnRcpt() { const { data } = await sb.from("barn_recipients").select("*").order("email"); B.rcpt = data || []; if (S.screen === "barn" && B.tab === "setup" && B.setupTab === "emails") { S._keepScroll = true; render(); } }
+async function loadBarnRcpt() { const { data } = await sb.from("barn_recipients").select("*").order("email"); B.rcpt = data || []; if ((S.screen === "barn" && B.tab === "setup" && B.setupTab === "emails") || (S.screen === "hub" && S.hubTab === "bemail")) { S._keepScroll = true; render(); } }
 async function addBarnRcpt() {
   const email = document.getElementById("brEmail").value.trim().toLowerCase(), name = document.getElementById("brName").value.trim();
   if (!/^\S+@\S+\.\S+$/.test(email)) return uiAlert("Enter a valid email address.");
