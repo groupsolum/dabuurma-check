@@ -1,7 +1,7 @@
 // DaBuurma Farms Barn Checks and Spreading Checks: service worker
 // Caches the app shell so the app opens with no signal.
 // Bump the version any time you change index.html or barn.js so phones pick up the update.
-const CACHE = "cc-v5";
+const CACHE = "cc-v6";
 const SHELL = [
   "./",
   "./index.html",

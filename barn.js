@@ -466,7 +466,7 @@ async function bMove(table, list, i, d) {
 function viewBarnSetup() {
   const admin = S.user.role === "admin";
   const tabs = [["machines", "Machines"], ["tasks", "Barn tasks"]];
-  if (admin) tabs.push(["people", "People"], ["emails", "Emails"], ["settings", "Settings"]);
+  if (admin) tabs.push(["settings", "Settings"]);   // people and email lists live in the Admin area
   if (!tabs.some(t => t[0] === B.setupTab)) B.setupTab = "machines";
   let html = `<div class="pillseg" style="margin-top:12px;max-width:100%;overflow-x:auto">${tabs.map(([k, l]) => `<button class="${B.setupTab === k ? "on" : ""}" onclick="B.setupTab='${k}';B.editMachine=null;render()">${l}</button>`).join("")}</div>`;
   if (B.setupTab === "machines") html += B.editMachine ? viewMachineEdit() : viewMachineList();
@@ -474,7 +474,7 @@ function viewBarnSetup() {
   else if (B.setupTab === "people") html += viewOpsInner();
   else if (B.setupTab === "emails") html += viewBarnEmails();
   else html += viewBarnSettings();
-  return html + `<div class="note-info">Processes are added and edited on the Processes tab. Every change here is written to the activity log on the Report tab.</div>`;
+  return html + `<div class="note-info">Processes are added and edited on the Processes tab.${admin ? " People and the email lists are in the Admin area, on the switch in the green bar." : ""} Every change here is written to the activity log on the Report tab.</div>`;
 }
 function viewMachineList() {
   const ms = liveMachines();

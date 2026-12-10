@@ -333,7 +333,7 @@ const canCircle = u => !!u && (u.role === "admin" || u.circle_access !== false);
 const canBarn = u => !!u && (u.role === "admin" || u.barn_access === true);
 const isBarnMgr = u => !!u && (u.role === "admin" || (u.barn_access === true && u.barn_role === "manager"));
 function setModule(m) {
-  S.module = m; S.draft = null;
+  S.module = m;
   if (m === "hub") { S.screen = "hub"; render(); barnLoad().then(() => { if (S.screen === "hub") { S._keepScroll = true; render(); } }); }
   else if (m === "barn") { S.screen = "barn"; render(); barnEnter(); }
   else { S.screen = S.user.role === "admin" ? "admin" : "operator-home"; render(); if (S.user.role === "admin") loadSubs(); }
@@ -589,12 +589,14 @@ function viewHub() {
   return html;
 }
 function viewTabs() {
-  const tabs = [["dash", "Dashboard"], ["equipment", "Equipment"], ["operators", "People"], ["checklist", "Checklist"], ["emails", "Emails"]];
+  // People and the email lists live in one place only: the Admin area.
+  const tabs = [["dash", "Dashboard"], ["equipment", "Equipment"], ["checklist", "Checklist"]];
+  if (S.adminTab === "operators" || S.adminTab === "emails") S.adminTab = "dash";
   return `<div class="tabwrap"><div class="tabs">${tabs.map(([k, l]) =>
-    `<button class="${S.adminTab === k ? "on" : ""}" onclick="gotoTab('${k}')">${l}</button>`).join("")}
-    <button style="color:var(--sage-deep);font-weight:800" onclick="startCheck()">+ New check</button></div></div>`;
+    `<button class="${S.screen === "admin" && S.adminTab === k ? "on" : ""}" onclick="gotoTab('${k}')">${l}</button>`).join("")}
+    <button class="${S.screen === "check" ? "on" : ""}" style="color:var(--sage-deep);font-weight:800" onclick="startCheck()">${S.draft && S.screen !== "check" ? "Continue check" : "+ New check"}</button></div></div>`;
 }
-function gotoTab(k) { S.adminTab = k; S.expandedSub = null; render(); if (k === "dash") loadSubs(); }
+function gotoTab(k) { S.adminTab = k; S.expandedSub = null; S.screen = "admin"; render(); if (k === "dash") loadSubs(); }
 
 /* ---------------- operator home ---------------- */
 function viewOperatorHome() {
@@ -625,7 +627,11 @@ async function loadMyRecent() {
   const el = document.getElementById("myRecent");
   if (el) el.innerHTML = (queuedHtml + doneHtml) || `<div class="dt" style="padding:6px 0">No checks yet.</div>`;
 }
-function startCheck() { S.draft = { eq: {}, engineHours: "", fluids: {}, ratings: {}, notes: {}, photos: {}, error: "" }; S.screen = "check"; render(); }
+function startCheck() {
+  // a half finished check is kept while you look at another tab, and picked up again here
+  if (!S.draft) S.draft = { eq: {}, engineHours: "", fluids: {}, ratings: {}, notes: {}, photos: {}, error: "" };
+  S.draft.error = ""; S.screen = "check"; render();
+}
 
 /* ---------------- check form ---------------- */
 function draftProgress() {
@@ -764,7 +770,7 @@ async function submitCheck() {
   const sentNow = !S.queued.some(q => q.client_id === queued.client_id);
 
   S.lastSubmit = { ...queued, sentNow };
-  S.submitBusy = false; S.screen = "success"; render();
+  S.submitBusy = false; S.draft = null; S.screen = "success"; render();
 }
 
 /* ---------------- success ---------------- */
